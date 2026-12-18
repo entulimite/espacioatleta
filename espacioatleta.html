@@ -14,7 +14,7 @@
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -205,7 +205,7 @@
 
       document.getElementById("btnEvalEvol").onclick = () => {
         window.location.href = perfil.id
-          ? `MINDCHECKURL?atleta={encodeURIComponent(perfil.id)}`
+          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfil.id)}`
           : MIND_CHECK_URL;
       };
 
@@ -221,7 +221,7 @@
       });
 
       if (perfil.id) {
-        fetch(`MASTEREXECURL?action=checkathlete&id={encodeURIComponent(perfil.id)}`)
+        fetch(`${MASTER_EXEC_URL}?action=checkathlete&id=${encodeURIComponent(perfil.id)}`)
           .then((r) => r.json())
           .then((data) => {
             if (!data || !data.exists) return;
@@ -241,4 +241,3 @@
   </script>
 </body>
 </html>
-
