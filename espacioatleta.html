@@ -9,25 +9,32 @@
       --bg: #f4f5f9;
       --surface: #ffffff;
       --primary: #244777;
+      --primary-soft: #eef3fa;
       --text: #1a1c1e;
       --muted: #5f6b7a;
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
+      --z1-bg: #e7f7ef; --z1-tx: #146c43;
+      --z2-bg: #fff4e0; --z2-tx: #9a5b00;
+      --z3-bg: #eef0ff; --z3-tx: #3b46a8;
+      --z4-bg: #fdeaea; --z4-tx: #a62626;
     }
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px;
+      padding: 20px;
     }
     .wrap { max-width: 880px; margin: 0 auto; }
+
+    /* Encabezado del Atleta (tu diseño original) */
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px 24px;
+      padding: 20px 24px;
       display: flex;
       align-items: center;
       gap: 20px;
@@ -42,15 +49,15 @@
       gap: 8px;
     }
     .athlete-photo {
-      width: 90px;
-      height: 90px;
+      width: 86px;
+      height: 86px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary);
       background: #e9eff7;
     }
     .photo-btn {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--primary);
       font-weight: 600;
       cursor: pointer;
@@ -59,34 +66,134 @@
     .athlete-name { margin: 0 0 8px; font-size: 1.35rem; color: var(--primary); }
     .athlete-meta { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      background: #eef3fa;
+      background: var(--primary-soft);
       color: var(--primary);
       padding: 5px 11px;
       border-radius: 999px;
       font-weight: 600;
       font-size: 0.84rem;
     }
-    .card-mental {
+
+    /* Tarjeta Monitor Mind-Check (Punto 1 integrado) */
+    .monitor-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 5px solid var(--primary);
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      margin-bottom: 18px;
     }
-    .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
-    .card-mental p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .monitor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .monitor-top h2 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .zona-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .zona-badge.z1 { background: var(--z1-bg); color: var(--z1-tx); }
+    .zona-badge.z2 { background: var(--z2-bg); color: var(--z2-tx); }
+    .zona-badge.z3 { background: var(--z3-bg); color: var(--z3-tx); }
+    .zona-badge.z4 { background: var(--z4-bg); color: var(--z4-tx); }
+
+    .monitor-body {
+      background: #f8fafe;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .monitor-body:hover {
+      border-color: var(--primary);
+      background: #eef4fc;
+    }
+    .hero-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .hero-score small { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stat-chip strong { color: var(--text); }
+    .stat-chip.pos strong { color: var(--z1-tx); }
+    .stat-chip.neg strong { color: var(--z4-tx); }
+
+    .monitor-empty {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .monitor-empty strong { color: var(--primary); }
+
+    .monitor-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    /* Botones de navegación (tu diseño original) */
+    .card-mental {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+    .card-mental h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--primary); }
+    .card-mental p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
     .actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
     }
     .nav-btn {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 5px;
-      padding: 16px 18px;
+      gap: 4px;
+      padding: 15px 18px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #f8fafe;
@@ -98,8 +205,16 @@
       border-color: var(--primary);
       background: #eef4fc;
     }
-    .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
-    .nav-btn span { font-size: 0.84rem; color: var(--muted); }
+    .nav-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .nav-btn.primary:hover { background: #1c3860; }
+    .nav-btn.primary strong { color: #ffffff; }
+    .nav-btn.primary span { color: #dce7f5; }
+    .nav-btn strong { color: var(--primary); font-size: 0.96rem; }
+    .nav-btn span { font-size: 0.83rem; color: var(--muted); }
     .nav-btn:disabled {
       background: var(--disabled-bg);
       color: #8a94a6;
@@ -109,7 +224,7 @@
     .nav-btn:disabled strong { color: #6c7686; }
     .badge-soon {
       margin-top: 4px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 8px;
@@ -121,6 +236,7 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- 1. Encabezado del Atleta -->
     <section class="athlete-header">
       <div class="photo-box">
         <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
@@ -136,13 +252,31 @@
       </div>
     </section>
 
+    <!-- 2. Monitor de Salud Mind-Check (Punto 1 integrado) -->
+    <section class="monitor-card" aria-label="Resumen Mind-Check">
+      <div class="monitor-top">
+        <h2>Monitor Mind-Check</h2>
+        <span id="zonaBadge" class="zona-badge">Sin registro</span>
+      </div>
+      <div id="monitorBody" class="monitor-body" role="button" tabindex="0">
+        <div class="monitor-empty">
+          <strong>Línea base pendiente.</strong><br />
+          Realiza tu primer check-in para ver tu índice inicial y tu evolución longitudinal aquí.
+        </div>
+      </div>
+      <div id="monitorHint" class="monitor-hint" style="display:none;">
+        Clic en la tarjeta para abrir histórico / PDF →
+      </div>
+    </section>
+
+    <!-- 3. Acciones del Espacio del Atleta -->
     <section class="card-mental">
       <h2>Desempeño mental</h2>
       <p>Elige a dónde quieres ir.</p>
       <div class="actions">
-        <button id="btnEvalEvol" class="nav-btn" type="button">
-          <strong>Evaluación / evolución (comparativo)</strong>
-          <span>Abrir Mind-Check</span>
+        <button id="btnEvalEvol" class="nav-btn primary" type="button">
+          <strong>Nuevo check-in / Evaluación</strong>
+          <span>Abrir Mind-Check (5 + 14)</span>
         </button>
         <button class="nav-btn" type="button" disabled aria-disabled="true">
           <strong>Riesgo de lesiones</strong>
@@ -174,6 +308,64 @@
       return { id, nombre, disciplina, origen };
     }
 
+    function irAMindCheck(id) {
+      window.location.href = id
+        ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(id)}`
+        : MIND_CHECK_URL;
+    }
+
+    function pintarMonitor(historial, atletaId) {
+      const badge = document.getElementById("zonaBadge");
+      const body = document.getElementById("monitorBody");
+      const hint = document.getElementById("monitorHint");
+
+      if (!Array.isArray(historial) || historial.length === 0) {
+        badge.textContent = "Sin registro";
+        badge.className = "zona-badge";
+        hint.style.display = "none";
+        body.onclick = () => irAMindCheck(atletaId);
+        return;
+      }
+
+      const ordenados = [...historial].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+      const inicial = ordenados[0];
+      const ultimo = ordenados[ordenados.length - 1];
+      const previo = ordenados.length > 1 ? ordenados[ordenados.length - 2] : null;
+
+      const deltaT0 = Math.round(ultimo.integrado - inicial.integrado);
+      const deltaPrev = previo ? Math.round(ultimo.integrado - previo.integrado) : null;
+      const fmtDelta = (v) => (v > 0 ? `+${v}` : `${v}`);
+      const clsDelta = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+
+      const zonas = {
+        1: { txt: "Zona 1 · Fortaleza Integrada", cls: "z1" },
+        2: { txt: "Zona 2 · Fuga Estructural", cls: "z2" },
+        3: { txt: "Zona 3 · Déficit Autorregulación", cls: "z3" },
+        4: { txt: "Zona 4 · Alerta Rendimiento", cls: "z4" }
+      };
+      const z = zonas[ultimo.zona] || { txt: "Evaluado", cls: "" };
+      badge.textContent = z.txt;
+      badge.className = `zona-badge ${z.cls}`;
+
+      body.innerHTML = `
+        <div>
+          <div class="hero-label">Último corte · ${ultimo.fechaLabel || ultimo.fecha}</div>
+          <div class="hero-score">${ultimo.integrado}<small> / 100</small></div>
+          <div class="stats-row">
+            <span class="stat-chip">Mental: <strong>${ultimo.mental}%</strong></span>
+            <span class="stat-chip">Estructural: <strong>${ultimo.estructural}%</strong></span>
+            <span class="stat-chip">Inicial (T₀): <strong>${inicial.integrado}</strong></span>
+            <span class="stat-chip ${clsDelta(deltaT0)}">Δ vs T₀: <strong>${fmtDelta(deltaT0)}</strong></span>
+            <span class="stat-chip ${deltaPrev !== null ? clsDelta(deltaPrev) : ""}">
+              Δ anterior: <strong>${deltaPrev !== null ? fmtDelta(deltaPrev) : "—"}</strong>
+            </span>
+          </div>
+        </div>
+      `;
+      hint.style.display = "block";
+      body.onclick = () => irAMindCheck(atletaId);
+    }
+
     function comprimirImagen(file, maxSize, callback) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -203,11 +395,8 @@
       document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfil.disciplina}`;
       document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfil.origen}`;
 
-      document.getElementById("btnEvalEvol").onclick = () => {
-        window.location.href = perfil.id
-          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfil.id)}`
-          : MIND_CHECK_URL;
-      };
+      document.getElementById("btnEvalEvol").onclick = () => irAMindCheck(perfil.id);
+      pintarMonitor([], perfil.id);
 
       document.getElementById("inputFoto").addEventListener("change", (e) => {
         const file = e.target.files?.[0];
@@ -221,7 +410,7 @@
       });
 
       if (perfil.id) {
-        fetch(`${MASTER_EXEC_URL}?action=checkathlete&id=${encodeURIComponent(perfil.id)}`)
+        fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}`)
           .then((r) => r.json())
           .then((data) => {
             if (!data || !data.exists) return;
@@ -231,6 +420,9 @@
             document.getElementById("atletaOrigen").textContent = `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
             if (!guardada && (data.foto || data.fotoUrl)) {
               img.src = data.foto || data.fotoUrl;
+            }
+            if (Array.isArray(data.historial)) {
+              pintarMonitor(data.historial, perfil.id);
             }
           })
           .catch(() => {});
