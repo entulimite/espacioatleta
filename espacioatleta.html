@@ -262,6 +262,69 @@
       background: #e2e6ec;
       color: #4f5968;
     }
+
+    /* Modal PDF Último Corte */
+    #pdfModalBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    #pdfModalBackdrop.is-open { display: flex; }
+
+    #pdfModalCard {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    #pdfModalCard h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--primary); }
+    .pdf-meta { color: #475569; font-size: 0.9rem; margin-bottom: 14px; }
+    .pdf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .pdf-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .pdf-box span { display: block; font-size: 0.78rem; color: #64748b; }
+    .pdf-box strong { font-size: 1.25rem; }
+    .pdf-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .pdf-actions button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pdf-actions .btn-print {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    @media print {
+      body > *:not(#pdfModalBackdrop) { display: none !important; }
+      #pdfModalBackdrop {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #pdfModalCard { box-shadow: none !important; max-width: none !important; }
+      .pdf-actions { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -305,7 +368,7 @@
       <div class="monitor-status">
         <span id="monitorMsg">Listo</span>
         <span id="monitorHint" class="monitor-hint" style="display:none;">
-          Clic en la tarjeta para abrir histórico / PDF →
+          Clic en la tarjeta para PDF del último corte →
         </span>
       </div>
     </section>
@@ -328,6 +391,18 @@
     </section>
   </div>
 
+  <div id="pdfModalBackdrop" aria-hidden="true">
+    <div id="pdfModalCard">
+      <h3 id="pdfTitle">Reporte Mind-Check · Último corte</h3>
+      <div class="pdf-meta" id="pdfMeta"></div>
+      <div class="pdf-grid" id="pdfGrid"></div>
+      <div class="pdf-actions">
+        <button type="button" id="pdfCloseBtn">Cerrar</button>
+        <button type="button" class="btn-print" id="pdfPrintBtn">Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwZe50OFNskLKGmddYHfWxlzkOjocHKdOqfyeVpcfE5M7aDkpUrOAZgRWrcu5LLaesg/exec";
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
@@ -336,6 +411,8 @@
     const AVATAR_FALLBACK =
       "data:image/svg+xml;utf8," +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
+
+    let ultimoPerfilCargado = null;
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -363,6 +440,40 @@
       window.location.href = id
         ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(id)}`
         : MIND_CHECK_URL;
+    }
+
+    function abrirPdfUltimoCorte(ultimo, inicial, previo, perfil) {
+      if (!ultimo) return;
+
+      const fmt = (n) => {
+        const v = Number(n);
+        return Number.isNaN(v) ? "—" : (v > 0 ? `+${v}` : `${v}`);
+      };
+
+      const ifmiActual = Math.round(Number(ultimo.integrado ?? 0));
+      const ifmiInicial = inicial ? Math.round(Number(inicial.integrado ?? 0)) : null;
+      const ifmiPrevio = previo ? Math.round(Number(previo.integrado ?? 0)) : null;
+
+      const deltaT0 = ifmiInicial !== null ? ifmiActual - ifmiInicial : null;
+      const deltaPrev = ifmiPrevio !== null ? ifmiActual - ifmiPrevio : null;
+
+      const actualPerfil = ultimoPerfilCargado || perfil || leerSesion();
+      const nombreTxt = actualPerfil && actualPerfil.nombre ? actualPerfil.nombre : "Atleta";
+      const equipoTxt = [actualPerfil?.origen, actualPerfil?.disciplina].filter(v => v && v !== "—").join(" · ");
+
+      document.getElementById("pdfTitle").textContent = `${nombreTxt} · ${ultimo.fechaLabel || "Último corte"}`;
+      document.getElementById("pdfMeta").textContent =
+        `${equipoTxt ? equipoTxt + " · " : ""}Zona ${ultimo.zona || "—"} · @EnTuLímite Mind-Check`;
+
+      document.getElementById("pdfGrid").innerHTML =
+        `<div class="pdf-box"><span>IFMI actual</span><strong>${ifmiActual} / 100</strong></div>` +
+        `<div class="pdf-box"><span>Mental / Estructural</span><strong>${Math.round(ultimo.mental)}% / ${Math.round(ultimo.estructural)}%</strong></div>` +
+        `<div class="pdf-box"><span>Inicial (T₀)</span><strong>${ifmiInicial !== null ? ifmiInicial : "—"}</strong></div>` +
+        `<div class="pdf-box"><span>Δ vs T₀ / Δ anterior</span><strong>${deltaT0 !== null ? fmt(deltaT0) : "—"} / ${deltaPrev !== null ? fmt(deltaPrev) : "—"}</strong></div>`;
+
+      const backdrop = document.getElementById("pdfModalBackdrop");
+      backdrop.classList.add("is-open");
+      backdrop.setAttribute("aria-hidden", "false");
     }
 
     function normalizarItem(item) {
@@ -448,7 +559,7 @@
         </div>
       `;
       hint.style.display = "block";
-      body.onclick = () => irAMindCheck(atletaId);
+      body.onclick = () => abrirPdfUltimoCorte(ultimo, inicial, previo, ultimoPerfilCargado);
     }
 
     function leerCacheHistorial(atletaId) {
@@ -500,11 +611,20 @@
 
         if (data && data.exists) {
           const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
-          document.getElementById("atletaNombre").textContent = data.nombre || perfil.nombre;
-          document.getElementById("atletaDisciplina").textContent =
-            `Disciplina: ${data.deporte || restSplit.join(" - ") || perfil.disciplina}`;
-          document.getElementById("atletaOrigen").textContent =
-            `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
+          const nombreFinal = data.nombre || perfil.nombre;
+          const disciplinaFinal = data.deporte || restSplit.join(" - ") || perfil.disciplina;
+          const origenFinal = data.origen || origenSplit || perfil.origen;
+
+          ultimoPerfilCargado = {
+            id: perfil.id,
+            nombre: nombreFinal,
+            disciplina: disciplinaFinal,
+            origen: origenFinal
+          };
+
+          document.getElementById("atletaNombre").textContent = nombreFinal;
+          document.getElementById("atletaDisciplina").textContent = `Disciplina: ${disciplinaFinal}`;
+          document.getElementById("atletaOrigen").textContent = `Origen / Club: ${origenFinal}`;
         }
 
         const historial = Array.isArray(data?.historial) ? data.historial : [];
@@ -531,6 +651,8 @@
 
     function init() {
       const perfil = leerSesion();
+      ultimoPerfilCargado = perfil;
+
       const img = document.getElementById("atletaFoto");
       const guardada = perfil.id ? localStorage.getItem(`foto_atleta_${perfil.id.toLowerCase()}`) : "";
 
@@ -543,6 +665,16 @@
 
       document.getElementById("btnEvalEvol").onclick = () => irAMindCheck(perfil.id);
       document.getElementById("btnLogout").onclick = cerrarSesion;
+
+      document.getElementById("pdfCloseBtn").addEventListener("click", () => {
+        const backdrop = document.getElementById("pdfModalBackdrop");
+        backdrop.classList.remove("is-open");
+        backdrop.setAttribute("aria-hidden", "true");
+      });
+
+      document.getElementById("pdfPrintBtn").addEventListener("click", () => {
+        window.print();
+      });
 
       const cached = leerCacheHistorial(perfil.id);
       pintarMonitor(cached, perfil.id, cached.length ? "Caché local" : "Cargando...");
