@@ -256,7 +256,12 @@
     <section class="monitor-card" aria-label="Resumen Mind-Check">
       <div class="monitor-top">
         <h2>Monitor Mind-Check</h2>
-        <span id="zonaBadge" class="zona-badge">Sin registro</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="zonaBadge" class="zona-badge">Sin registro</span>
+          <button id="btnSyncMonitor" type="button" onclick="sincronizarAhora()" style="border:1px solid var(--border); background:#f8fafe; color:var(--primary); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:700; cursor:pointer;">
+            ↻ Actualizar
+          </button>
+        </div>
       </div>
       <div id="monitorBody" class="monitor-body" role="button" tabindex="0">
         <div class="monitor-empty">
@@ -268,7 +273,6 @@
         Clic en la tarjeta para abrir histórico / PDF →
       </div>
     </section>
-
     <!-- 3. Acciones del Espacio del Atleta -->
     <section class="card-mental">
       <h2>Desempeño mental</h2>
@@ -428,7 +432,30 @@
           .catch(() => {});
       }
     }
+function sincronizarAhora() {
+      const perfil = leerSesion();
+      const btn = document.getElementById("btnSyncMonitor");
+      if (!perfil.id) return;
 
+      if (btn) { btn.textContent = "Actualizando..."; btn.disabled = true; }
+
+      fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}&_t=${Date.now()}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && Array.isArray(data.historial) && data.historial.length > 0) {
+            pintarMonitor(data.historial, perfil.id);
+            try {
+              localStorage.setItem(`etl_hist_${perfil.id.toLowerCase()}`, JSON.stringify(data.historial));
+            } catch (_) {}
+          } else {
+            alert("El servidor aún no devolvió historial para este correo.");
+          }
+        })
+        .catch(() => alert("No se pudo conectar. Intenta de nuevo en unos segundos."))
+        .finally(() => {
+          if (btn) { btn.textContent = "↻ Actualizar"; btn.disabled = false; }
+        });
+    }
     init();
   </script>
 </body>
