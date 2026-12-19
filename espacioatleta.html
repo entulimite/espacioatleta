@@ -14,12 +14,14 @@
       --muted: #5f6b7a;
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
+      --danger: #a62626;
+      --danger-bg: #fdeaea;
       --z1-bg: #e7f7ef; --z1-tx: #146c43;
       --z2-bg: #fff4e0; --z2-tx: #9a5b00;
       --z3-bg: #eef0ff; --z3-tx: #3b46a8;
       --z4-bg: #fdeaea; --z4-tx: #a62626;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -29,7 +31,7 @@
     }
     .wrap { max-width: 880px; margin: 0 auto; }
 
-    /* Encabezado del Atleta (tu diseño original) */
+    /* Encabezado del Atleta */
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -37,9 +39,16 @@
       padding: 20px 24px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 20px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
       margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .athlete-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
       flex-wrap: wrap;
     }
     .photo-box {
@@ -73,8 +82,23 @@
       font-weight: 600;
       font-size: 0.84rem;
     }
+    .logout-btn {
+      border: 1px solid #f0c2c2;
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .logout-btn:hover {
+      background: #f9d6d6;
+      border-color: var(--danger);
+    }
 
-    /* Tarjeta Monitor Mind-Check (Punto 1 integrado) */
+    /* Tarjeta Monitor Mind-Check */
     .monitor-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -165,15 +189,21 @@
     }
     .monitor-empty strong { color: var(--primary); }
 
-    .monitor-hint {
+    .monitor-status {
+      margin-top: 8px;
       font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .monitor-hint {
       font-weight: 600;
       color: var(--primary);
-      margin-top: 8px;
-      text-align: right;
     }
 
-    /* Botones de navegación (tu diseño original) */
+    /* Botones de navegación */
     .card-mental {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -238,27 +268,30 @@
   <div class="wrap">
     <!-- 1. Encabezado del Atleta -->
     <section class="athlete-header">
-      <div class="photo-box">
-        <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
-        <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
-        <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
-      </div>
-      <div>
-        <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
-        <div class="athlete-meta">
-          <span id="atletaDisciplina" class="pill">Disciplina: —</span>
-          <span id="atletaOrigen" class="pill">Origen / Club: —</span>
+      <div class="athlete-left">
+        <div class="photo-box">
+          <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
+          <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
+          <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
+        </div>
+        <div>
+          <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
+          <div class="athlete-meta">
+            <span id="atletaDisciplina" class="pill">Disciplina: —</span>
+            <span id="atletaOrigen" class="pill">Origen / Club: —</span>
+          </div>
         </div>
       </div>
+      <button id="btnLogout" class="logout-btn" type="button">Cerrar sesión</button>
     </section>
 
-    <!-- 2. Monitor de Salud Mind-Check (Punto 1 integrado) -->
+    <!-- 2. Monitor de Salud Mind-Check -->
     <section class="monitor-card" aria-label="Resumen Mind-Check">
       <div class="monitor-top">
         <h2>Monitor Mind-Check</h2>
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="zonaBadge" class="zona-badge">Sin registro</span>
-          <button id="btnSyncMonitor" type="button" onclick="sincronizarAhora()" style="border:1px solid var(--border); background:#f8fafe; color:var(--primary); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:700; cursor:pointer;">
+          <button id="btnSyncMonitor" type="button" onclick="sincronizarAhora(true)" style="border:1px solid var(--border); background:#f8fafe; color:var(--primary); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:700; cursor:pointer;">
             ↻ Actualizar
           </button>
         </div>
@@ -269,10 +302,14 @@
           Realiza tu primer check-in para ver tu índice inicial y tu evolución longitudinal aquí.
         </div>
       </div>
-      <div id="monitorHint" class="monitor-hint" style="display:none;">
-        Clic en la tarjeta para abrir histórico / PDF →
+      <div class="monitor-status">
+        <span id="monitorMsg">Listo</span>
+        <span id="monitorHint" class="monitor-hint" style="display:none;">
+          Clic en la tarjeta para abrir histórico / PDF →
+        </span>
       </div>
     </section>
+
     <!-- 3. Acciones del Espacio del Atleta -->
     <section class="card-mental">
       <h2>Desempeño mental</h2>
@@ -294,6 +331,7 @@
   <script>
     const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwQ7XxNVVB3YebU8uBv0QWj8tP5a52q0ZPkkbKu2-BwLzdNd51mhpWgio2cptnbMEJs/exec";
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
+    const LOGIN_URL = "https://www.entulimite.com/";
 
     const AVATAR_FALLBACK =
       "data:image/svg+xml;utf8," +
@@ -312,26 +350,69 @@
       return { id, nombre, disciplina, origen };
     }
 
+    function cerrarSesion() {
+      const perfil = leerSesion();
+      try { sessionStorage.removeItem("atleta_mindcheck"); } catch (_) {}
+      if (perfil.id) {
+        try { localStorage.removeItem(`etl_hist_${perfil.id.toLowerCase()}`); } catch (_) {}
+      }
+      window.location.replace(LOGIN_URL);
+    }
+
     function irAMindCheck(id) {
       window.location.href = id
         ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(id)}`
         : MIND_CHECK_URL;
     }
 
-    function pintarMonitor(historial, atletaId) {
+    function normalizarItem(item) {
+      if (!item || typeof item !== "object") return null;
+      const integrado = Number(item.integrado ?? item.indice ?? item.score ?? item.ifmi ?? NaN);
+      if (Number.isNaN(integrado)) return null;
+
+      const fechaRaw = item.fecha || item.timestamp || item.fechaLabel || "";
+      const parsedDate = new Date(fechaRaw);
+      const fechaMs = Number.isNaN(parsedDate.getTime()) ? 0 : parsedDate.getTime();
+      const zona = Number(String(item.zona ?? "").replace(/\D+/g, "") || 0);
+
+      return {
+        fecha: fechaRaw,
+        fechaMs,
+        fechaLabel: item.fechaLabel || (fechaMs ? parsedDate.toLocaleDateString("es-MX") : fechaRaw || "Sin fecha"),
+        integrado,
+        mental: Number(item.mental ?? 0),
+        estructural: Number(item.estructural ?? item.estruc ?? 0),
+        zona
+      };
+    }
+
+    function pintarMonitor(historial, atletaId, mensajeEstado = "") {
       const badge = document.getElementById("zonaBadge");
       const body = document.getElementById("monitorBody");
       const hint = document.getElementById("monitorHint");
+      const msg = document.getElementById("monitorMsg");
 
-      if (!Array.isArray(historial) || historial.length === 0) {
+      if (mensajeEstado) msg.textContent = mensajeEstado;
+
+      const limpios = (Array.isArray(historial) ? historial : [])
+        .map(normalizarItem)
+        .filter(Boolean);
+
+      if (limpios.length === 0) {
         badge.textContent = "Sin registro";
         badge.className = "zona-badge";
         hint.style.display = "none";
+        body.innerHTML = `
+          <div class="monitor-empty">
+            <strong>Línea base pendiente.</strong><br />
+            Realiza tu primer check-in para ver tu índice inicial y tu evolución longitudinal aquí.
+          </div>
+        `;
         body.onclick = () => irAMindCheck(atletaId);
         return;
       }
 
-      const ordenados = [...historial].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+      const ordenados = [...limpios].sort((a, b) => a.fechaMs - b.fechaMs);
       const inicial = ordenados[0];
       const ultimo = ordenados[ordenados.length - 1];
       const previo = ordenados.length > 1 ? ordenados[ordenados.length - 2] : null;
@@ -353,12 +434,12 @@
 
       body.innerHTML = `
         <div>
-          <div class="hero-label">Último corte · ${ultimo.fechaLabel || ultimo.fecha}</div>
-          <div class="hero-score">${ultimo.integrado}<small> / 100</small></div>
+          <div class="hero-label">Último corte · ${ultimo.fechaLabel}</div>
+          <div class="hero-score">${Math.round(ultimo.integrado)}<small> / 100</small></div>
           <div class="stats-row">
-            <span class="stat-chip">Mental: <strong>${ultimo.mental}%</strong></span>
-            <span class="stat-chip">Estructural: <strong>${ultimo.estructural}%</strong></span>
-            <span class="stat-chip">Inicial (T₀): <strong>${inicial.integrado}</strong></span>
+            <span class="stat-chip">Mental: <strong>${Math.round(ultimo.mental)}%</strong></span>
+            <span class="stat-chip">Estructural: <strong>${Math.round(ultimo.estructural)}%</strong></span>
+            <span class="stat-chip">Inicial (T₀): <strong>${Math.round(inicial.integrado)}</strong></span>
             <span class="stat-chip ${clsDelta(deltaT0)}">Δ vs T₀: <strong>${fmtDelta(deltaT0)}</strong></span>
             <span class="stat-chip ${deltaPrev !== null ? clsDelta(deltaPrev) : ""}">
               Δ anterior: <strong>${deltaPrev !== null ? fmtDelta(deltaPrev) : "—"}</strong>
@@ -368,6 +449,16 @@
       `;
       hint.style.display = "block";
       body.onclick = () => irAMindCheck(atletaId);
+    }
+
+    function leerCacheHistorial(atletaId) {
+      if (!atletaId) return [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(`etl_hist_${atletaId.toLowerCase()}`) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
     }
 
     function comprimirImagen(file, maxSize, callback) {
@@ -387,6 +478,57 @@
       reader.readAsDataURL(file);
     }
 
+    async function consultarServidor(perfil, mostrarAlertas = false) {
+      const btn = document.getElementById("btnSyncMonitor");
+      const msg = document.getElementById("monitorMsg");
+
+      if (!perfil.id) {
+        msg.textContent = "Sin ID/correo en sesión.";
+        return;
+      }
+
+      if (btn) { btn.textContent = "Actualizando..."; btn.disabled = true; }
+      msg.textContent = `Consultando ${perfil.id}...`;
+
+      try {
+        const res = await fetch(
+          `${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}&_t=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data && data.exists) {
+          const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
+          document.getElementById("atletaNombre").textContent = data.nombre || perfil.nombre;
+          document.getElementById("atletaDisciplina").textContent =
+            `Disciplina: ${data.deporte || restSplit.join(" - ") || perfil.disciplina}`;
+          document.getElementById("atletaOrigen").textContent =
+            `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
+        }
+
+        const historial = Array.isArray(data?.historial) ? data.historial : [];
+        if (historial.length > 0) {
+          pintarMonitor(historial, perfil.id, "Sincronizado");
+          try { localStorage.setItem(`etl_hist_${perfil.id.toLowerCase()}`, JSON.stringify(historial)); } catch (_) {}
+        } else {
+          const cached = leerCacheHistorial(perfil.id);
+          pintarMonitor(cached, perfil.id, cached.length ? "Mostrando caché local" : "Sin evaluaciones aún");
+          if (mostrarAlertas) alert("El servidor aún no devolvió historial para este correo.");
+        }
+      } catch (_) {
+        const cached = leerCacheHistorial(perfil.id);
+        pintarMonitor(cached, perfil.id, cached.length ? "Sin conexión — caché local" : "Error de conexión");
+        if (mostrarAlertas) alert("No se pudo conectar. Intenta de nuevo en unos segundos.");
+      } finally {
+        if (btn) { btn.textContent = "↻ Actualizar"; btn.disabled = false; }
+      }
+    }
+
+    function sincronizarAhora(mostrarAlertas = true) {
+      consultarServidor(leerSesion(), mostrarAlertas);
+    }
+
     function init() {
       const perfil = leerSesion();
       const img = document.getElementById("atletaFoto");
@@ -400,7 +542,10 @@
       document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfil.origen}`;
 
       document.getElementById("btnEvalEvol").onclick = () => irAMindCheck(perfil.id);
-      pintarMonitor([], perfil.id);
+      document.getElementById("btnLogout").onclick = cerrarSesion;
+
+      const cached = leerCacheHistorial(perfil.id);
+      pintarMonitor(cached, perfil.id, cached.length ? "Caché local" : "Cargando...");
 
       document.getElementById("inputFoto").addEventListener("change", (e) => {
         const file = e.target.files?.[0];
@@ -413,49 +558,9 @@
         });
       });
 
-      if (perfil.id) {
-        fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}`)
-          .then((r) => r.json())
-          .then((data) => {
-            if (!data || !data.exists) return;
-            const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
-            document.getElementById("atletaNombre").textContent = data.nombre || perfil.nombre;
-            document.getElementById("atletaDisciplina").textContent = `Disciplina: ${data.deporte || restSplit.join(" - ") || perfil.disciplina}`;
-            document.getElementById("atletaOrigen").textContent = `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
-            if (!guardada && (data.foto || data.fotoUrl)) {
-              img.src = data.foto || data.fotoUrl;
-            }
-            if (Array.isArray(data.historial)) {
-              pintarMonitor(data.historial, perfil.id);
-            }
-          })
-          .catch(() => {});
-      }
+      consultarServidor(perfil, false);
     }
-function sincronizarAhora() {
-      const perfil = leerSesion();
-      const btn = document.getElementById("btnSyncMonitor");
-      if (!perfil.id) return;
 
-      if (btn) { btn.textContent = "Actualizando..."; btn.disabled = true; }
-
-      fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}&_t=${Date.now()}`)
-        .then((r) => r.json())
-        .then((data) => {
-          if (data && Array.isArray(data.historial) && data.historial.length > 0) {
-            pintarMonitor(data.historial, perfil.id);
-            try {
-              localStorage.setItem(`etl_hist_${perfil.id.toLowerCase()}`, JSON.stringify(data.historial));
-            } catch (_) {}
-          } else {
-            alert("El servidor aún no devolvió historial para este correo.");
-          }
-        })
-        .catch(() => alert("No se pudo conectar. Intenta de nuevo en unos segundos."))
-        .finally(() => {
-          if (btn) { btn.textContent = "↻ Actualizar"; btn.disabled = false; }
-        });
-    }
     init();
   </script>
 </body>
