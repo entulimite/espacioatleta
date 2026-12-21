@@ -9,7 +9,6 @@
       --bg: #f4f5f9;
       --surface: #ffffff;
       --primary: #244777;
-      --secondary: #3e5f90;
       --text: #1a1c1e;
       --muted: #5f6b7a;
       --border: #dce3ec;
@@ -25,7 +24,7 @@
       color: var(--text);
       padding: 24px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .wrap { max-width: 880px; margin: 0 auto; }
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -107,25 +106,10 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      margin-bottom: 18px;
     }
     .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
     .card-mental p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
 
-    .monitor-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .metric-box {
-      background: #f8fafe;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .metric-label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
     .monitor-status {
       display: flex;
       justify-content: space-between;
@@ -138,20 +122,22 @@
       border-radius: 9px;
       font-size: 0.88rem;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .history-table-wrap { overflow-x: auto; }
-    table.hist-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    table.hist-table th, table.hist-table td {
+    .metric-box {
+      background: #f8fafe;
       border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
+      border-radius: 10px;
+      padding: 12px 14px;
     }
-    table.hist-table th { background: #f2f6fb; color: var(--primary); }
+    .metric-label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
 
     .actions {
       display: grid;
@@ -229,8 +215,8 @@
     </section>
 
     <section class="card-mental">
-      <h2>Monitor de desempeño mental</h2>
-      <p>Último marcador registrado y acceso rápido a tus acciones.</p>
+      <h2>Desempeño mental</h2>
+      <p>Elige a dónde quieres ir.</p>
 
       <div class="monitor-status">
         <span id="monitorZona">Zona: —</span>
@@ -256,15 +242,15 @@
         </div>
       </div>
 
-      <div class="actions" style="margin-bottom: 16px;">
+      <div class="actions">
         <button id="btnEvalEvol" class="nav-btn" type="button">
           <strong>Evaluación / evolución (comparativo)</strong>
           <span>Abrir Mind-Check</span>
         </button>
 
-        <button id="btnUltimoPdf" class="nav-btn" type="button" disabled aria-disabled="true">
+        <button id="btnUltimoPdf" class="nav-btn" type="button">
           <strong>Último resultado PDF (Drive)</strong>
-          <span id="pdfStatusText">Buscando respaldo en Drive...</span>
+          <span id="pdfStatusText">Ver / reimprimir reporte completo</span>
         </button>
 
         <button class="nav-btn" type="button" disabled aria-disabled="true">
@@ -272,24 +258,6 @@
           <span>Aún no desarrollado</span>
           <span class="badge-soon">En desarrollo</span>
         </button>
-      </div>
-
-      <div class="history-table-wrap">
-        <table class="hist-table">
-          <thead>
-            <tr>
-              <th>Registro</th>
-              <th>Tipo</th>
-              <th>IFMI</th>
-              <th>Mental</th>
-              <th>Estructural</th>
-              <th>Zona</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyHistorial">
-            <tr><td colspan="6" style="color:var(--muted);">Cargando histórico...</td></tr>
-          </tbody>
-        </table>
       </div>
     </section>
   </div>
@@ -304,6 +272,8 @@
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
 
     let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
+    let ultimoPdfUrlActual = "";
+    let ultimoRegistroActual = null;
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -335,21 +305,73 @@
       reader.readAsDataURL(file);
     }
 
+    function abrirReporteParaImprimir() {
+      if (ultimoPdfUrlActual) {
+        window.open(ultimoPdfUrlActual, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const reg = ultimoRegistroActual || {};
+      const ifmi = Number(reg.integrado ?? reg.ifmi ?? 0).toFixed(1);
+      const mental = Number(reg.mental ?? 0).toFixed(1);
+      const estruc = Number(reg.estructural ?? reg.estruc ?? 0).toFixed(1);
+      const zona = reg.zona || "—";
+      const fecha = reg.fechaLabel || reg.label || new Date().toLocaleDateString("es-MX");
+
+      const win = window.open("", "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = perfilActual.id
+          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
+          : MIND_CHECK_URL;
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Reporte Mind-Check — ${perfilActual.nombre}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
+            h1 { color: #244777; margin: 0 0 6px; }
+            .meta { color: #555; margin-bottom: 18px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+            th { background: #eef3fa; color: #244777; }
+            .btn { background: #2e7d32; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+            @media print { .btn { display: none; } }
+          </style>
+        </head>
+        <body>
+          <h1>@EnTuLímite Mind-Check — Resumen de Reimpresión</h1>
+          <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Fecha: ${fecha}</div>
+          <table>
+            <tr><th>IFMI Global</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
+            <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>
+          </table>
+          <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
     function configurarBotonPdf(pdfUrl) {
+      ultimoPdfUrlActual = pdfUrl || "";
       const btnPdf = document.getElementById("btnUltimoPdf");
       const statusText = document.getElementById("pdfStatusText");
-      if (pdfUrl) {
-        btnPdf.disabled = false;
-        btnPdf.removeAttribute("aria-disabled");
+
+      btnPdf.disabled = false;
+      btnPdf.removeAttribute("aria-disabled");
+      btnPdf.onclick = abrirReporteParaImprimir;
+
+      if (ultimoPdfUrlActual) {
         btnPdf.classList.add("pdf-ready");
-        statusText.textContent = "Abrir y reimprimir en Drive";
-        btnPdf.onclick = () => window.open(pdfUrl, "_blank", "noopener,noreferrer");
+        statusText.textContent = "Abrir PDF respaldado en Drive / Reimprimir";
       } else {
-        btnPdf.disabled = true;
-        btnPdf.setAttribute("aria-disabled", "true");
         btnPdf.classList.remove("pdf-ready");
-        statusText.textContent = "Sin PDF respaldado aún";
-        btnPdf.onclick = null;
+        statusText.textContent = "Generar / reimprimir reporte completo";
       }
     }
 
@@ -357,18 +379,18 @@
       const lista = Array.isArray(historial) ? historial : [];
       document.getElementById("valTotalEval").textContent = String(lista.length);
 
-      const tbody = document.getElementById("tbodyHistorial");
       if (!lista.length) {
+        ultimoRegistroActual = null;
         document.getElementById("valIfmi").textContent = "—";
         document.getElementById("valMental").textContent = "—";
         document.getElementById("valEstruc").textContent = "—";
         document.getElementById("monitorZona").textContent = "Zona: Sin registros";
         document.getElementById("monitorFecha").textContent = "Última actualización: —";
-        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Aún no hay evaluaciones registradas.</td></tr>';
         return;
       }
 
       const ultimo = lista[lista.length - 1];
+      ultimoRegistroActual = ultimo;
       const ifmi = Number(ultimo.integrado ?? ultimo.ifmi ?? 0).toFixed(1);
       const mental = Number(ultimo.mental ?? 0).toFixed(1);
       const estruc = Number(ultimo.estructural ?? ultimo.estruc ?? 0).toFixed(1);
@@ -379,24 +401,6 @@
       document.getElementById("valEstruc").textContent = `${estruc}%`;
       document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaNum}`;
       document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.fechaLabel || ultimo.label || "Reciente"}`;
-
-      const filas = [...lista].reverse().slice(0, 10).map((item) => {
-        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
-        const rMental = Number(item.mental ?? 0).toFixed(1);
-        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
-        return `
-          <tr>
-            <td>${item.fechaLabel || item.label || "—"}</td>
-            <td>${item.tipo || "Evaluación"}</td>
-            <td><strong>${rIfmi}%</strong></td>
-            <td>${rMental}%</td>
-            <td>${rEstruc}%</td>
-            <td>ZONA ${item.zona || "—"}</td>
-          </tr>
-        `;
-      }).join("");
-
-      tbody.innerHTML = filas;
     }
 
     function cargarDatosMaster(mostrarEstado = false) {
