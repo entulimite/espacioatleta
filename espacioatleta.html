@@ -13,8 +13,6 @@
       --muted: #5f6b7a;
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
-      --ok-bg: #e8f5e9;
-      --ok-text: #1b5e20;
     }
     * { box-sizing: border-box; }
     body {
@@ -122,7 +120,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
     }
     .nav-btn {
       display: flex;
@@ -152,25 +149,51 @@
       color: #4f5968;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 22px 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.1rem; }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: #f8fafe;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
     .history-table-wrap { overflow-x: auto; }
     table.hist-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     table.hist-table th, table.hist-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     table.hist-table th { background: #f2f6fb; color: var(--primary); }
-
-    .pdf-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-mini {
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 5px 9px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .btn-mini.mental { background: #eef3fa; color: var(--primary); border-color: #b7c8e0; }
-    .btn-mini.estruc { background: #fff8e1; color: #8d6e00; border-color: #ffe082; }
-    .btn-mini.integral { background: var(--ok-bg); color: var(--ok-text); border-color: #81c784; }
 
     @media (max-width: 720px) {
       .monitor-grid { grid-template-columns: repeat(2, 1fr); }
@@ -239,13 +262,26 @@
           <span>Abrir Mind-Check</span>
         </button>
 
+        <button id="btnVerHistorico" class="nav-btn" type="button" onclick="abrirModalHistorico()">
+          <strong>Histórico de evaluaciones</strong>
+          <span id="historicoSub">Consultar cortes registrados</span>
+        </button>
+
         <button class="nav-btn" type="button" disabled aria-disabled="true">
           <strong>Riesgo de lesiones</strong>
           <span>Aún no desarrollado</span>
           <span class="badge-soon">En desarrollo</span>
         </button>
       </div>
+    </section>
+  </div>
 
+  <div id="modalHistorico" class="modal-backdrop" onclick="cerrarModalFondo(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Histórico de evaluaciones (consulta)</h3>
+        <button type="button" class="modal-close" onclick="cerrarModalHistorico()">✕</button>
+      </div>
       <div class="history-table-wrap">
         <table class="hist-table">
           <thead>
@@ -256,15 +292,14 @@
               <th>Mental</th>
               <th>Estructural</th>
               <th>Zona</th>
-              <th>Imprimir PDF</th>
             </tr>
           </thead>
           <tbody id="tbodyHistorial">
-            <tr><td colspan="7" style="color:var(--muted);">Cargando histórico...</td></tr>
+            <tr><td colspan="6" style="color:var(--muted);">Cargando histórico...</td></tr>
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
@@ -277,6 +312,7 @@
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
 
     let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
+    let historialActual = [];
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -308,65 +344,6 @@
       reader.readAsDataURL(file);
     }
 
-    function abrirPdfBlob(tipoReporte, item) {
-      const ifmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
-      const mental = Number(item.mental ?? 0).toFixed(1);
-      const estruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
-      const zona = item.zona || "—";
-      const fecha = item.fechaLabel || item.label || "Sin fecha";
-
-      let filas = "";
-      if (tipoReporte === "mental") {
-        filas = `<tr><th>Dominio Mental</th><th>Zona</th></tr><tr><td>${mental}%</td><td>ZONA ${zona}</td></tr>`;
-      } else if (tipoReporte === "estructural") {
-        filas = `<tr><th>Soporte Estructural</th><th>Zona</th></tr><tr><td>${estruc}%</td><td>ZONA ${zona}</td></tr>`;
-      } else {
-        filas = `<tr><th>IFMI Global (Integral)</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
-                 <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>`;
-      }
-
-      const titulo = tipoReporte === "mental"
-        ? "Reporte Mental"
-        : tipoReporte === "estructural"
-          ? "Reporte Estructural"
-          : "Reporte Integral (IFMI)";
-
-      const html = `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>${titulo} — ${perfilActual.nombre}</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
-    h1 { color: #244777; margin: 0 0 6px; }
-    .meta { color: #555; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
-    th { background: #eef3fa; color: #244777; }
-    .btn { background: #244777; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    @media print { .btn { display: none; } }
-  </style>
-</head>
-<body>
-  <h1>@EnTuLímite Mind-Check — ${titulo}</h1>
-  <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Corte: ${fecha}</div>
-  <table>${filas}</table>
-  <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
-</body>
-</html>`;
-
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-    }
-
     function formatoDelta(actual, base, el) {
       const diff = actual - base;
       const signo = diff > 0 ? "+" : "";
@@ -374,11 +351,53 @@
       el.className = "metric-delta " + (diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "");
     }
 
-    function renderMonitorYHistorico(historial) {
-      const lista = Array.isArray(historial) ? historial : [];
-      document.getElementById("valTotalEval").textContent = String(lista.length);
-
+    function renderHistoricoModal(lista) {
       const tbody = document.getElementById("tbodyHistorial");
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Sin evaluaciones registradas.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      [...lista].reverse().forEach((item, idx) => {
+        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
+        const rMental = Number(item.mental ?? 0).toFixed(1);
+        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.fechaLabel || item.label || `Corte #${lista.length - idx}`}</td>
+          <td>${item.tipo || "Evaluación"}</td>
+          <td><strong>${rIfmi}%</strong></td>
+          <td>${rMental}%</td>
+          <td>${rEstruc}%</td>
+          <td>ZONA ${item.zona || "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirModalHistorico() {
+      renderHistoricoModal(historialActual);
+      document.getElementById("modalHistorico").classList.add("open");
+    }
+
+    function cerrarModalHistorico() {
+      document.getElementById("modalHistorico").classList.remove("open");
+    }
+
+    function cerrarModalFondo(e) {
+      if (e.target && e.target.id === "modalHistorico") cerrarModalHistorico();
+    }
+
+    function renderMonitor(historial) {
+      const lista = Array.isArray(historial) ? historial : [];
+      historialActual = lista;
+      document.getElementById("valTotalEval").textContent = String(lista.length);
+      document.getElementById("historicoSub").textContent = lista.length
+        ? `${lista.length} corte(s) disponible(s)`
+        : "Sin cortes registrados";
+
       if (!lista.length) {
         document.getElementById("valIfmi").textContent = "—";
         document.getElementById("valMental").textContent = "—";
@@ -389,7 +408,6 @@
         document.getElementById("monitorZona").textContent = "Zona: Sin registros";
         document.getElementById("monitorFecha").textContent = "Última actualización: —";
         document.getElementById("comparativoResumen").textContent = "Comparativo 1.ª evaluación vs. última evaluación.";
-        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Sin evaluaciones registradas.</td></tr>';
         return;
       }
 
@@ -416,56 +434,11 @@
       document.getElementById("monitorFecha").textContent = `Última actualización: ${ultima.fechaLabel || ultima.label || "Reciente"}`;
       document.getElementById("comparativoResumen").textContent =
         `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI ${pIfmi.toFixed(1)}% → Última (${ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
-
-      tbody.innerHTML = "";
-      [...lista].reverse().forEach((item, idx) => {
-        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
-        const rMental = Number(item.mental ?? 0).toFixed(1);
-        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.fechaLabel || item.label || `Corte #${lista.length - idx}`}</td>
-          <td>${item.tipo || "Evaluación"}</td>
-          <td><strong>${rIfmi}%</strong></td>
-          <td>${rMental}%</td>
-          <td>${rEstruc}%</td>
-          <td>ZONA ${item.zona || "—"}</td>
-          <td></td>
-        `;
-
-        const btns = document.createElement("div");
-        btns.className = "pdf-btns";
-
-        const bInt = document.createElement("button");
-        bInt.type = "button";
-        bInt.className = "btn-mini integral";
-        bInt.textContent = "Integral";
-        bInt.onclick = () => abrirPdfBlob("integral", item);
-
-        const bMen = document.createElement("button");
-        bMen.type = "button";
-        bMen.className = "btn-mini mental";
-        bMen.textContent = "Mental";
-        bMen.onclick = () => abrirPdfBlob("mental", item);
-
-        const bEst = document.createElement("button");
-        bEst.type = "button";
-        bEst.className = "btn-mini estruc";
-        bEst.textContent = "Estructural";
-        bEst.onclick = () => abrirPdfBlob("estructural", item);
-
-        btns.appendChild(bInt);
-        btns.appendChild(bMen);
-        btns.appendChild(bEst);
-        tr.lastElementChild.appendChild(btns);
-        tbody.appendChild(tr);
-      });
     }
 
     function cargarDatosMaster(mostrarEstado = false) {
       if (!perfilActual.id) {
-        renderMonitorYHistorico([]);
+        renderMonitor([]);
         return;
       }
 
@@ -479,7 +452,7 @@
         .then((r) => r.json())
         .then((data) => {
           if (!data || !data.exists) {
-            renderMonitorYHistorico([]);
+            renderMonitor([]);
             return;
           }
           const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
@@ -497,10 +470,10 @@
             img.src = data.foto || data.fotoUrl;
           }
 
-          renderMonitorYHistorico(data.historial || []);
+          renderMonitor(data.historial || []);
         })
         .catch(() => {
-          renderMonitorYHistorico([]);
+          renderMonitor([]);
         })
         .finally(() => {
           if (btnRecargar) {
