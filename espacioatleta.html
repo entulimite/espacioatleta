@@ -186,7 +186,6 @@
       color: #4f5968;
     }
 
-    /* Modal oculto hasta darle clic a la tarjeta PDF */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -401,6 +400,27 @@
       reader.readAsDataURL(file);
     }
 
+    function normalizarUrlDrive(url) {
+      if (!url) return "";
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+      return String(url).trim();
+    }
+
+    function abrirPdfDrive(url) {
+      const finalUrl = normalizarUrlDrive(url);
+      if (!finalUrl) return;
+      const a = document.createElement("a");
+      a.href = finalUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
     function abrirModalPdf() {
       renderListaReportes(historialActual, ultimoPdfUrlActual);
       document.getElementById("modalPdf").classList.add("open");
@@ -422,38 +442,43 @@
       const fecha = item.fechaLabel || item.label || "Sin fecha";
       const tipo = item.tipo || "Evaluación";
 
-      const win = window.open("", "_blank", "noopener,noreferrer");
-      if (!win) return;
+      const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reporte Mind-Check — ${perfilActual.nombre}</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
+    h1 { color: #244777; margin: 0 0 6px; }
+    .meta { color: #555; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #eef3fa; color: #244777; }
+    .btn { background: #2e7d32; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    @media print { .btn { display: none; } }
+  </style>
+</head>
+<body>
+  <h1>@EnTuLímite Mind-Check — Reporte para Impresión</h1>
+  <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Corte: ${fecha} (${tipo})</div>
+  <table>
+    <tr><th>IFMI Global</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
+    <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>
+  </table>
+  <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+</body>
+</html>`;
 
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Reporte Mind-Check — ${perfilActual.nombre}</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
-            h1 { color: #244777; margin: 0 0 6px; }
-            .meta { color: #555; margin-bottom: 18px; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
-            th { background: #eef3fa; color: #244777; }
-            .btn { background: #2e7d32; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-            @media print { .btn { display: none; } }
-          </style>
-        </head>
-        <body>
-          <h1>@EnTuLímite Mind-Check — Reporte para Impresión</h1>
-          <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Corte: ${fecha} (${tipo})</div>
-          <table>
-            <tr><th>IFMI Global</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
-            <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>
-          </table>
-          <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
-        </body>
-        </html>
-      `);
-      win.document.close();
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
     }
 
     function renderListaReportes(historial, ultimoPdfUrl) {
@@ -504,7 +529,7 @@
           btnDrive.type = "button";
           btnDrive.className = "btn-mini secondary";
           btnDrive.textContent = "Abrir PDF (Drive)";
-          btnDrive.onclick = () => window.open(urlPdf, "_blank", "noopener,noreferrer");
+          btnDrive.onclick = () => abrirPdfDrive(urlPdf);
           btns.appendChild(btnDrive);
         }
 
