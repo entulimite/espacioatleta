@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 24px;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 940px; margin: 0 auto; }
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -38,18 +38,8 @@
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .photo-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .photo-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .athlete-photo {
       width: 86px;
       height: 86px;
@@ -58,13 +48,7 @@
       border: 3px solid var(--primary);
       background: #e9eff7;
     }
-    .photo-btn {
-      font-size: 0.8rem;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-    }
+    .photo-btn { font-size: 0.8rem; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; }
     .athlete-name { margin: 0 0 8px; font-size: 1.35rem; color: var(--primary); }
     .athlete-meta { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
@@ -75,12 +59,7 @@
       font-weight: 600;
       font-size: 0.84rem;
     }
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .tool-btn {
       border: 1px solid var(--border);
       background: #f8fafe;
@@ -92,11 +71,7 @@
       cursor: pointer;
     }
     .tool-btn:hover { background: #eef4fc; border-color: var(--primary); }
-    .tool-btn.logout {
-      background: #fff5f5;
-      color: #b71c1c;
-      border-color: #f3c6c6;
-    }
+    .tool-btn.logout { background: #fff5f5; color: #b71c1c; border-color: #f3c6c6; }
     .tool-btn.logout:hover { background: #fde8e8; }
 
     .card-mental {
@@ -106,6 +81,7 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      margin-bottom: 18px;
     }
     .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
     .card-mental p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
@@ -128,7 +104,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .metric-box {
       background: #f8fafe;
@@ -138,11 +114,15 @@
     }
     .metric-label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .metric-delta { font-size: 0.78rem; font-weight: 700; margin-top: 4px; color: var(--muted); }
+    .delta-up { color: #1b5e20; }
+    .delta-down { color: #b71c1c; }
 
     .actions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
+      margin-bottom: 18px;
     }
     .nav-btn {
       display: flex;
@@ -157,24 +137,10 @@
       text-align: left;
       cursor: pointer;
     }
-    .nav-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: #eef4fc;
-    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--primary); background: #eef4fc; }
     .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
     .nav-btn span { font-size: 0.84rem; color: var(--muted); }
-    .nav-btn.pdf-ready {
-      background: var(--ok-bg);
-      border-color: #81c784;
-    }
-    .nav-btn.pdf-ready strong { color: var(--ok-text); }
-    .nav-btn:disabled {
-      background: var(--disabled-bg);
-      color: #8a94a6;
-      cursor: not-allowed;
-      opacity: 0.85;
-    }
-    .nav-btn:disabled strong { color: #6c7686; }
+    .nav-btn:disabled { background: var(--disabled-bg); color: #8a94a6; cursor: not-allowed; opacity: 0.85; }
     .badge-soon {
       margin-top: 4px;
       font-size: 0.72rem;
@@ -186,93 +152,25 @@
       color: #4f5968;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(16, 24, 40, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 999;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 680px;
-      max-height: 82vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      padding: 22px 24px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
-    }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-    .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.1rem; }
-    .modal-close {
-      border: 1px solid var(--border);
-      background: #f8fafe;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 11px;
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .pdf-list { display: flex; flex-direction: column; gap: 10px; }
-    .pdf-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: #f8fafe;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-    }
-    .pdf-meta strong { display: block; color: var(--primary); font-size: 0.95rem; }
-    .pdf-meta small { color: var(--muted); font-size: 0.82rem; }
-    .pdf-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .history-table-wrap { overflow-x: auto; }
+    table.hist-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.hist-table th, table.hist-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    table.hist-table th { background: #f2f6fb; color: var(--primary); }
+
+    .pdf-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-mini {
       border: 1px solid var(--primary);
       background: var(--primary);
       color: #fff;
       font-weight: 700;
-      font-size: 0.82rem;
-      padding: 7px 12px;
-      border-radius: 8px;
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 7px;
       cursor: pointer;
     }
-    .btn-mini.secondary {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: #81c784;
-    }
-    .btn-mini.ghost {
-      background: #fff;
-      color: var(--primary);
-      border-color: var(--border);
-    }
-    .modal-notice {
-      margin-top: 12px;
-      font-size: 0.84rem;
-      color: #991b1b;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 10px 12px;
-      border-radius: 8px;
-      display: none;
-    }
-    .modal-notice.show { display: block; }
+    .btn-mini.mental { background: #eef3fa; color: var(--primary); border-color: #b7c8e0; }
+    .btn-mini.estruc { background: #fff8e1; color: #8d6e00; border-color: #ffe082; }
+    .btn-mini.integral { background: var(--ok-bg); color: var(--ok-text); border-color: #81c784; }
 
     @media (max-width: 720px) {
       .monitor-grid { grid-template-columns: repeat(2, 1fr); }
@@ -304,8 +202,8 @@
     </section>
 
     <section class="card-mental">
-      <h2>Desempeño mental</h2>
-      <p>Elige a dónde quieres ir.</p>
+      <h2>Monitor de desempeño mental</h2>
+      <p id="comparativoResumen">Comparativo 1.ª evaluación vs. última evaluación.</p>
 
       <div class="monitor-status">
         <span id="monitorZona">Zona: —</span>
@@ -316,18 +214,22 @@
         <div class="metric-box">
           <div class="metric-label">IFMI Global</div>
           <div id="valIfmi" class="metric-val">—</div>
+          <div id="deltaIfmi" class="metric-delta">1.ª: —</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Dominio Mental</div>
           <div id="valMental" class="metric-val">—</div>
+          <div id="deltaMental" class="metric-delta">1.ª: —</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Soporte Estructural</div>
           <div id="valEstruc" class="metric-val">—</div>
+          <div id="deltaEstruc" class="metric-delta">1.ª: —</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Evaluaciones</div>
           <div id="valTotalEval" class="metric-val">0</div>
+          <div id="deltaCortes" class="metric-delta">Base → Actual</div>
         </div>
       </div>
 
@@ -337,36 +239,32 @@
           <span>Abrir Mind-Check</span>
         </button>
 
-        <button id="btnUltimoPdf" class="nav-btn" type="button" onclick="abrirModalPdf()">
-          <strong>Último resultado PDF (Drive)</strong>
-          <span id="pdfStatusText">Elegir reporte para ver o reimprimir</span>
-        </button>
-
         <button class="nav-btn" type="button" disabled aria-disabled="true">
           <strong>Riesgo de lesiones</strong>
           <span>Aún no desarrollado</span>
           <span class="badge-soon">En desarrollo</span>
         </button>
       </div>
-    </section>
-  </div>
 
-  <div id="modalPdf" class="modal-backdrop" onclick="cerrarModalFondo(event)">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>Reportes / PDFs para imprimir</h3>
-        <button type="button" class="modal-close" onclick="cerrarModalPdf()">✕</button>
+      <div class="history-table-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>Corte</th>
+              <th>Tipo</th>
+              <th>IFMI</th>
+              <th>Mental</th>
+              <th>Estructural</th>
+              <th>Zona</th>
+              <th>Imprimir PDF</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistorial">
+            <tr><td colspan="7" style="color:var(--muted);">Cargando histórico...</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div id="listaReportesPdf" class="pdf-list">
-        <div class="pdf-item">
-          <div class="pdf-meta">
-            <strong>Cargando reportes...</strong>
-            <small>Consultando respaldo en Master y Drive</small>
-          </div>
-        </div>
-      </div>
-      <div id="modalNotice" class="modal-notice"></div>
-    </div>
+    </section>
   </div>
 
   <script>
@@ -379,8 +277,6 @@
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
 
     let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
-    let historialActual = [];
-    let ultimoPdfUrlActual = "";
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -412,178 +308,164 @@
       reader.readAsDataURL(file);
     }
 
-    function normalizarUrlDrive(url) {
-      if (!url) return "";
-      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://drive.google.com/file/d/${match[1]}/preview`;
-      }
-      return String(url).trim();
-    }
+    function abrirPdfBlob(tipoReporte, item) {
+      const ifmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
+      const mental = Number(item.mental ?? 0).toFixed(1);
+      const estruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
+      const zona = item.zona || "—";
+      const fecha = item.fechaLabel || item.label || "Sin fecha";
 
-    function abrirPdfDrive(url) {
-      const finalUrl = normalizarUrlDrive(url);
-      if (!finalUrl) return false;
+      let filas = "";
+      if (tipoReporte === "mental") {
+        filas = `<tr><th>Dominio Mental</th><th>Zona</th></tr><tr><td>${mental}%</td><td>ZONA ${zona}</td></tr>`;
+      } else if (tipoReporte === "estructural") {
+        filas = `<tr><th>Soporte Estructural</th><th>Zona</th></tr><tr><td>${estruc}%</td><td>ZONA ${zona}</td></tr>`;
+      } else {
+        filas = `<tr><th>IFMI Global (Integral)</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
+                 <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>`;
+      }
+
+      const titulo = tipoReporte === "mental"
+        ? "Reporte Mental"
+        : tipoReporte === "estructural"
+          ? "Reporte Estructural"
+          : "Reporte Integral (IFMI)";
+
+      const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>${titulo} — ${perfilActual.nombre}</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
+    h1 { color: #244777; margin: 0 0 6px; }
+    .meta { color: #555; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #eef3fa; color: #244777; }
+    .btn { background: #244777; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    @media print { .btn { display: none; } }
+  </style>
+</head>
+<body>
+  <h1>@EnTuLímite Mind-Check — ${titulo}</h1>
+  <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Corte: ${fecha}</div>
+  <table>${filas}</table>
+  <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+</body>
+</html>`;
+
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = finalUrl;
+      a.href = blobUrl;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      return true;
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
     }
 
-    function mostrarAvisoModal(msg) {
-      const el = document.getElementById("modalNotice");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
+    function formatoDelta(actual, base, el) {
+      const diff = actual - base;
+      const signo = diff > 0 ? "+" : "";
+      el.textContent = `1.ª: ${base.toFixed(1)}% (${signo}${diff.toFixed(1)})`;
+      el.className = "metric-delta " + (diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "");
     }
 
-    function limpiarAvisoModal() {
-      const el = document.getElementById("modalNotice");
-      if (!el) return;
-      el.textContent = "";
-      el.classList.remove("show");
-    }
+    function renderMonitorYHistorico(historial) {
+      const lista = Array.isArray(historial) ? historial : [];
+      document.getElementById("valTotalEval").textContent = String(lista.length);
 
-    function abrirModalPdf() {
-      limpiarAvisoModal();
-      renderListaReportes(historialActual, ultimoPdfUrlActual);
-      document.getElementById("modalPdf").classList.add("open");
-    }
-
-    function cerrarModalPdf() {
-      document.getElementById("modalPdf").classList.remove("open");
-    }
-
-    function cerrarModalFondo(e) {
-      if (e.target && e.target.id === "modalPdf") cerrarModalPdf();
-    }
-
-    function reimprimirFichaCompleta(item, indexFromLatest) {
-      const urlPdf = item.pdfUrl || item.pdf_url || (indexFromLatest === 0 ? ultimoPdfUrlActual : "") || ultimoPdfUrlActual;
-      if (urlPdf) {
-        abrirPdfDrive(urlPdf);
-        return;
-      }
-      mostrarAvisoModal("Este corte aún no tiene PDF respaldado en Drive (columna AV en Evaluaciones_Historico). Haz clic en ↻ Recargar o revisa el respaldo del último envío.");
-    }
-
-    function renderListaReportes(historial, ultimoPdfUrl) {
-      const cont = document.getElementById("listaReportesPdf");
-      const lista = Array.isArray(historial) ? [...historial].reverse() : [];
-
-      if (!lista.length && !ultimoPdfUrl) {
-        cont.innerHTML = `
-          <div class="pdf-item">
-            <div class="pdf-meta">
-              <strong>Sin reportes registrados todavía</strong>
-              <small>Realiza una evaluación para generar y respaldar tu primer PDF.</small>
-            </div>
-          </div>
-        `;
+      const tbody = document.getElementById("tbodyHistorial");
+      if (!lista.length) {
+        document.getElementById("valIfmi").textContent = "—";
+        document.getElementById("valMental").textContent = "—";
+        document.getElementById("valEstruc").textContent = "—";
+        document.getElementById("deltaIfmi").textContent = "1.ª: —";
+        document.getElementById("deltaMental").textContent = "1.ª: —";
+        document.getElementById("deltaEstruc").textContent = "1.ª: —";
+        document.getElementById("monitorZona").textContent = "Zona: Sin registros";
+        document.getElementById("monitorFecha").textContent = "Última actualización: —";
+        document.getElementById("comparativoResumen").textContent = "Comparativo 1.ª evaluación vs. última evaluación.";
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Sin evaluaciones registradas.</td></tr>';
         return;
       }
 
-      const items = lista.length ? lista : [{
-        fechaLabel: "Último respaldo",
-        tipo: "PDF en Drive",
-        integrado: "—",
-        mental: "—",
-        estructural: "—",
-        zona: "—",
-        pdfUrl: ultimoPdfUrl
-      }];
+      const primera = lista[0];
+      const ultima = lista[lista.length - 1];
 
-      cont.innerHTML = "";
-      items.forEach((item, idx) => {
-        const urlPdf = item.pdfUrl || item.pdf_url || (idx === 0 ? ultimoPdfUrl : "");
-        const row = document.createElement("div");
-        row.className = "pdf-item";
+      const uIfmi = Number(ultima.integrado ?? ultima.ifmi ?? 0);
+      const uMental = Number(ultima.mental ?? 0);
+      const uEstruc = Number(ultima.estructural ?? ultima.estruc ?? 0);
 
-        const meta = document.createElement("div");
-        meta.className = "pdf-meta";
-        const ifmiTxt = (item.integrado ?? item.ifmi) !== undefined ? `IFMI: ${Number(item.integrado ?? item.ifmi).toFixed(1)}%` : "";
-        meta.innerHTML = `
-          <strong>${item.fechaLabel || item.label || `Evaluación #${items.length - idx}`}</strong>
-          <small>${item.tipo || "Evaluación"} ${ifmiTxt ? "· " + ifmiTxt : ""} · Zona ${item.zona || "—"}</small>
+      const pIfmi = Number(primera.integrado ?? primera.ifmi ?? 0);
+      const pMental = Number(primera.mental ?? 0);
+      const pEstruc = Number(primera.estructural ?? primera.estruc ?? 0);
+
+      document.getElementById("valIfmi").textContent = `${uIfmi.toFixed(1)}%`;
+      document.getElementById("valMental").textContent = `${uMental.toFixed(1)}%`;
+      document.getElementById("valEstruc").textContent = `${uEstruc.toFixed(1)}%`;
+
+      formatoDelta(uIfmi, pIfmi, document.getElementById("deltaIfmi"));
+      formatoDelta(uMental, pMental, document.getElementById("deltaMental"));
+      formatoDelta(uEstruc, pEstruc, document.getElementById("deltaEstruc"));
+
+      document.getElementById("monitorZona").textContent = `Zona: ZONA ${ultima.zona || "—"}`;
+      document.getElementById("monitorFecha").textContent = `Última actualización: ${ultima.fechaLabel || ultima.label || "Reciente"}`;
+      document.getElementById("comparativoResumen").textContent =
+        `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI ${pIfmi.toFixed(1)}% → Última (${ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
+
+      tbody.innerHTML = "";
+      [...lista].reverse().forEach((item, idx) => {
+        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
+        const rMental = Number(item.mental ?? 0).toFixed(1);
+        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.fechaLabel || item.label || `Corte #${lista.length - idx}`}</td>
+          <td>${item.tipo || "Evaluación"}</td>
+          <td><strong>${rIfmi}%</strong></td>
+          <td>${rMental}%</td>
+          <td>${rEstruc}%</td>
+          <td>ZONA ${item.zona || "—"}</td>
+          <td></td>
         `;
 
         const btns = document.createElement("div");
         btns.className = "pdf-btns";
 
-        if (urlPdf) {
-          const btnDrive = document.createElement("button");
-          btnDrive.type = "button";
-          btnDrive.className = "btn-mini secondary";
-          btnDrive.textContent = "Abrir PDF (Drive)";
-          btnDrive.onclick = () => abrirPdfDrive(urlPdf);
-          btns.appendChild(btnDrive);
-        }
+        const bInt = document.createElement("button");
+        bInt.type = "button";
+        bInt.className = "btn-mini integral";
+        bInt.textContent = "Integral";
+        bInt.onclick = () => abrirPdfBlob("integral", item);
 
-        const btnPrint = document.createElement("button");
-        btnPrint.type = "button";
-        btnPrint.className = urlPdf ? "btn-mini ghost" : "btn-mini";
-        btnPrint.textContent = urlPdf ? "Reimprimir PDF" : "Sin PDF en Drive";
-        btnPrint.onclick = () => reimprimirFichaCompleta(item, idx);
-        btns.appendChild(btnPrint);
+        const bMen = document.createElement("button");
+        bMen.type = "button";
+        bMen.className = "btn-mini mental";
+        bMen.textContent = "Mental";
+        bMen.onclick = () => abrirPdfBlob("mental", item);
 
-        row.appendChild(meta);
-        row.appendChild(btns);
-        cont.appendChild(row);
+        const bEst = document.createElement("button");
+        bEst.type = "button";
+        bEst.className = "btn-mini estruc";
+        bEst.textContent = "Estructural";
+        bEst.onclick = () => abrirPdfBlob("estructural", item);
+
+        btns.appendChild(bInt);
+        btns.appendChild(bMen);
+        btns.appendChild(bEst);
+        tr.lastElementChild.appendChild(btns);
+        tbody.appendChild(tr);
       });
-    }
-
-    function configurarBotonPdf(pdfUrl, totalRegistros) {
-      ultimoPdfUrlActual = pdfUrl || "";
-      const btnPdf = document.getElementById("btnUltimoPdf");
-      const statusText = document.getElementById("pdfStatusText");
-
-      if (ultimoPdfUrlActual) {
-        btnPdf.classList.add("pdf-ready");
-        statusText.textContent = "Ver listado y abrir PDF en Drive";
-      } else if (totalRegistros > 0) {
-        btnPdf.classList.remove("pdf-ready");
-        statusText.textContent = "Ver listado de cortes";
-      } else {
-        btnPdf.classList.remove("pdf-ready");
-        statusText.textContent = "Elegir reporte para ver o reimprimir";
-      }
-    }
-
-    function renderMonitor(historial) {
-      const lista = Array.isArray(historial) ? historial : [];
-      document.getElementById("valTotalEval").textContent = String(lista.length);
-
-      if (!lista.length) {
-        document.getElementById("valIfmi").textContent = "—";
-        document.getElementById("valMental").textContent = "—";
-        document.getElementById("valEstruc").textContent = "—";
-        document.getElementById("monitorZona").textContent = "Zona: Sin registros";
-        document.getElementById("monitorFecha").textContent = "Última actualización: —";
-        return;
-      }
-
-      const ultimo = lista[lista.length - 1];
-      const ifmi = Number(ultimo.integrado ?? ultimo.ifmi ?? 0).toFixed(1);
-      const mental = Number(ultimo.mental ?? 0).toFixed(1);
-      const estruc = Number(ultimo.estructural ?? ultimo.estruc ?? 0).toFixed(1);
-      const zonaNum = ultimo.zona || 4;
-
-      document.getElementById("valIfmi").textContent = `${ifmi}%`;
-      document.getElementById("valMental").textContent = `${mental}%`;
-      document.getElementById("valEstruc").textContent = `${estruc}%`;
-      document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaNum}`;
-      document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.fechaLabel || ultimo.label || "Reciente"}`;
     }
 
     function cargarDatosMaster(mostrarEstado = false) {
       if (!perfilActual.id) {
-        historialActual = [];
-        renderMonitor([]);
-        configurarBotonPdf("", 0);
+        renderMonitorYHistorico([]);
         return;
       }
 
@@ -597,9 +479,7 @@
         .then((r) => r.json())
         .then((data) => {
           if (!data || !data.exists) {
-            historialActual = [];
-            renderMonitor([]);
-            configurarBotonPdf("", 0);
+            renderMonitorYHistorico([]);
             return;
           }
           const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
@@ -617,12 +497,10 @@
             img.src = data.foto || data.fotoUrl;
           }
 
-          historialActual = data.historial || [];
-          renderMonitor(historialActual);
-          configurarBotonPdf(data.ultimoPdfUrl || "", historialActual.length);
+          renderMonitorYHistorico(data.historial || []);
         })
         .catch(() => {
-          configurarBotonPdf("", historialActual.length);
+          renderMonitorYHistorico([]);
         })
         .finally(() => {
           if (btnRecargar) {
@@ -633,9 +511,7 @@
     }
 
     function cerrarSesion() {
-      try {
-        sessionStorage.removeItem("atleta_mindcheck");
-      } catch (_) {}
+      try { sessionStorage.removeItem("atleta_mindcheck"); } catch (_) {}
       window.location.href = LOGIN_URL;
     }
 
