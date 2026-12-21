@@ -9,46 +9,30 @@
       --bg: #f4f5f9;
       --surface: #ffffff;
       --primary: #244777;
-      --primary-soft: #eef3fa;
       --text: #1a1c1e;
       --muted: #5f6b7a;
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
-      --danger: #a62626;
-      --danger-bg: #fdeaea;
-      --z1-bg: #e7f7ef; --z1-tx: #146c43;
-      --z2-bg: #fff4e0; --z2-tx: #9a5b00;
-      --z3-bg: #eef0ff; --z3-tx: #3b46a8;
-      --z4-bg: #fdeaea; --z4-tx: #a62626;
     }
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 24px;
     }
     .wrap { max-width: 880px; margin: 0 auto; }
-
-    /* Encabezado del Atleta */
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px 24px;
+      padding: 22px 24px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 20px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
       margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .athlete-left {
-      display: flex;
-      align-items: center;
-      gap: 20px;
       flex-wrap: wrap;
     }
     .photo-box {
@@ -58,15 +42,15 @@
       gap: 8px;
     }
     .athlete-photo {
-      width: 86px;
-      height: 86px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary);
       background: #e9eff7;
     }
     .photo-btn {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--primary);
       font-weight: 600;
       cursor: pointer;
@@ -75,176 +59,48 @@
     .athlete-name { margin: 0 0 8px; font-size: 1.35rem; color: var(--primary); }
     .athlete-meta { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      background: var(--primary-soft);
+      background: #eef3fa;
       color: var(--primary);
       padding: 5px 11px;
       border-radius: 999px;
       font-weight: 600;
       font-size: 0.84rem;
     }
-    .logout-btn {
-      border: 1px solid #f0c2c2;
-      background: var(--danger-bg);
-      color: var(--danger);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .logout-btn:hover {
-      background: #f9d6d6;
-      border-color: var(--danger);
-    }
-
-    /* Tarjeta Monitor Mind-Check */
-    .monitor-card {
+    .card-mental {
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 5px solid var(--primary);
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      margin-bottom: 18px;
     }
-    .monitor-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .monitor-top h2 { margin: 0; font-size: 1.15rem; color: var(--primary); }
-    .zona-badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .zona-badge.z1 { background: var(--z1-bg); color: var(--z1-tx); }
-    .zona-badge.z2 { background: var(--z2-bg); color: var(--z2-tx); }
-    .zona-badge.z3 { background: var(--z3-bg); color: var(--z3-tx); }
-    .zona-badge.z4 { background: var(--z4-bg); color: var(--z4-tx); }
-
-    .monitor-body {
-      background: #f8fafe;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .monitor-body:hover {
-      border-color: var(--primary);
-      background: #eef4fc;
-    }
-    .hero-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .hero-score {
-      font-size: 2.3rem;
-      font-weight: 800;
-      color: var(--primary);
-      line-height: 1.1;
-      margin-top: 2px;
-    }
-    .hero-score small { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
-
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .stat-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .stat-chip strong { color: var(--text); }
-    .stat-chip.pos strong { color: var(--z1-tx); }
-    .stat-chip.neg strong { color: var(--z4-tx); }
-
-    .monitor-empty {
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .monitor-empty strong { color: var(--primary); }
-
-    .monitor-status {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .monitor-hint {
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    /* Botones de navegación */
-    .card-mental {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 24px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-    }
-    .card-mental h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--primary); }
-    .card-mental p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
+    .card-mental p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
     .actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
     }
     .nav-btn {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
-      padding: 15px 18px;
+      gap: 5px;
+      padding: 16px 18px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #f8fafe;
       color: var(--text);
       text-align: left;
       cursor: pointer;
+      text-decoration: none;
     }
     .nav-btn:hover:not(:disabled) {
       border-color: var(--primary);
       background: #eef4fc;
     }
-    .nav-btn.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-    .nav-btn.primary:hover { background: #1c3860; }
-    .nav-btn.primary strong { color: #ffffff; }
-    .nav-btn.primary span { color: #dce7f5; }
-    .nav-btn strong { color: var(--primary); font-size: 0.96rem; }
-    .nav-btn span { font-size: 0.83rem; color: var(--muted); }
+    .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
+    .nav-btn span { font-size: 0.84rem; color: var(--muted); }
     .nav-btn:disabled {
       background: var(--disabled-bg);
       color: #8a94a6;
@@ -254,7 +110,7 @@
     .nav-btn:disabled strong { color: #6c7686; }
     .badge-soon {
       margin-top: 4px;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 8px;
@@ -262,126 +118,39 @@
       background: #e2e6ec;
       color: #4f5968;
     }
-
-    /* Modal PDF Último Corte */
-    #pdfModalBackdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
-    }
-    #pdfModalBackdrop.is-open { display: flex; }
-
-    #pdfModalCard {
-      background: #ffffff;
-      color: #0f172a;
-      width: 100%;
-      max-width: 560px;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    #pdfModalCard h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--primary); }
-    .pdf-meta { color: #475569; font-size: 0.9rem; margin-bottom: 14px; }
-    .pdf-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 12px 0 18px;
-    }
-    .pdf-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .pdf-box span { display: block; font-size: 0.78rem; color: #64748b; }
-    .pdf-box strong { font-size: 1.25rem; }
-    .pdf-actions { display: flex; gap: 10px; justify-content: flex-end; }
-    .pdf-actions button {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .pdf-actions .btn-print {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    @media print {
-      body > *:not(#pdfModalBackdrop) { display: none !important; }
-      #pdfModalBackdrop {
-        position: static !important;
-        display: block !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-      }
-      #pdfModalCard { box-shadow: none !important; max-width: none !important; }
-      .pdf-actions { display: none !important; }
-    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- 1. Encabezado del Atleta -->
     <section class="athlete-header">
-      <div class="athlete-left">
-        <div class="photo-box">
-          <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
-          <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
-          <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
-        </div>
-        <div>
-          <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
-          <div class="athlete-meta">
-            <span id="atletaDisciplina" class="pill">Disciplina: —</span>
-            <span id="atletaOrigen" class="pill">Origen / Club: —</span>
-          </div>
-        </div>
+      <div class="photo-box">
+        <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
+        <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
+        <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
       </div>
-      <button id="btnLogout" class="logout-btn" type="button">Cerrar sesión</button>
-    </section>
-
-    <!-- 2. Monitor de Salud Mind-Check -->
-    <section class="monitor-card" aria-label="Resumen Mind-Check">
-      <div class="monitor-top">
-        <h2>Monitor Mind-Check</h2>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="zonaBadge" class="zona-badge">Sin registro</span>
-          <button id="btnSyncMonitor" type="button" onclick="sincronizarAhora(true)" style="border:1px solid var(--border); background:#f8fafe; color:var(--primary); border-radius:999px; padding:4px 10px; font-size:0.76rem; font-weight:700; cursor:pointer;">
-            ↻ Actualizar
-          </button>
+      <div>
+        <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
+        <div class="athlete-meta">
+          <span id="atletaDisciplina" class="pill">Disciplina: —</span>
+          <span id="atletaOrigen" class="pill">Origen / Club: —</span>
         </div>
-      </div>
-      <div id="monitorBody" class="monitor-body" role="button" tabindex="0">
-        <div class="monitor-empty">
-          <strong>Línea base pendiente.</strong><br />
-          Realiza tu primer check-in para ver tu índice inicial y tu evolución longitudinal aquí.
-        </div>
-      </div>
-      <div class="monitor-status">
-        <span id="monitorMsg">Listo</span>
-        <span id="monitorHint" class="monitor-hint" style="display:none;">
-          Clic en la tarjeta para PDF del último corte →
-        </span>
       </div>
     </section>
 
-    <!-- 3. Acciones del Espacio del Atleta -->
     <section class="card-mental">
       <h2>Desempeño mental</h2>
       <p>Elige a dónde quieres ir.</p>
       <div class="actions">
-        <button id="btnEvalEvol" class="nav-btn primary" type="button">
-          <strong>Nuevo check-in / Evaluación</strong>
-          <span>Abrir Mind-Check (5 + 14)</span>
+        <button id="btnEvalEvol" class="nav-btn" type="button">
+          <strong>Evaluación / evolución (comparativo)</strong>
+          <span>Abrir Mind-Check</span>
         </button>
+
+        <button id="btnUltimoPdf" class="nav-btn" type="button" disabled aria-disabled="true">
+          <strong>Último resultado PDF (Drive)</strong>
+          <span id="pdfStatusText">Buscando respaldo en Drive...</span>
+        </button>
+
         <button class="nav-btn" type="button" disabled aria-disabled="true">
           <strong>Riesgo de lesiones</strong>
           <span>Aún no desarrollado</span>
@@ -391,28 +160,13 @@
     </section>
   </div>
 
-  <div id="pdfModalBackdrop" aria-hidden="true">
-    <div id="pdfModalCard">
-      <h3 id="pdfTitle">Reporte Mind-Check · Último corte</h3>
-      <div class="pdf-meta" id="pdfMeta"></div>
-      <div class="pdf-grid" id="pdfGrid"></div>
-      <div class="pdf-actions">
-        <button type="button" id="pdfCloseBtn">Cerrar</button>
-        <button type="button" class="btn-print" id="pdfPrintBtn">Imprimir / Guardar PDF</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwZe50OFNskLKGmddYHfWxlzkOjocHKdOqfyeVpcfE5M7aDkpUrOAZgRWrcu5LLaesg/exec";
+    const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwQ7XxNVVB3YebU8uBv0QWj8tP5a52q0ZPkkbKu2-BwLzdNd51mhpWgio2cptnbMEJs/exec";
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
-    const LOGIN_URL = "https://www.entulimite.com/";
 
     const AVATAR_FALLBACK =
       "data:image/svg+xml;utf8," +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
-
-    let ultimoPerfilCargado = null;
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -425,151 +179,6 @@
       const disciplina = sesion.deporte || sesion.disciplina || restSplit.join(" - ") || "—";
       const origen = sesion.origen || origenSplit || "—";
       return { id, nombre, disciplina, origen };
-    }
-
-    function cerrarSesion() {
-      const perfil = leerSesion();
-      try { sessionStorage.removeItem("atleta_mindcheck"); } catch (_) {}
-      if (perfil.id) {
-        try { localStorage.removeItem(`etl_hist_${perfil.id.toLowerCase()}`); } catch (_) {}
-      }
-      window.location.replace(LOGIN_URL);
-    }
-
-    function irAMindCheck(id) {
-      window.location.href = id
-        ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(id)}`
-        : MIND_CHECK_URL;
-    }
-
-    function abrirPdfUltimoCorte(ultimo, inicial, previo, perfil) {
-      if (!ultimo) return;
-
-      const fmt = (n) => {
-        const v = Number(n);
-        return Number.isNaN(v) ? "—" : (v > 0 ? `+${v}` : `${v}`);
-      };
-
-      const ifmiActual = Math.round(Number(ultimo.integrado ?? 0));
-      const ifmiInicial = inicial ? Math.round(Number(inicial.integrado ?? 0)) : null;
-      const ifmiPrevio = previo ? Math.round(Number(previo.integrado ?? 0)) : null;
-
-      const deltaT0 = ifmiInicial !== null ? ifmiActual - ifmiInicial : null;
-      const deltaPrev = ifmiPrevio !== null ? ifmiActual - ifmiPrevio : null;
-
-      const actualPerfil = ultimoPerfilCargado || perfil || leerSesion();
-      const nombreTxt = actualPerfil && actualPerfil.nombre ? actualPerfil.nombre : "Atleta";
-      const equipoTxt = [actualPerfil?.origen, actualPerfil?.disciplina].filter(v => v && v !== "—").join(" · ");
-
-      document.getElementById("pdfTitle").textContent = `${nombreTxt} · ${ultimo.fechaLabel || "Último corte"}`;
-      document.getElementById("pdfMeta").textContent =
-        `${equipoTxt ? equipoTxt + " · " : ""}Zona ${ultimo.zona || "—"} · @EnTuLímite Mind-Check`;
-
-      document.getElementById("pdfGrid").innerHTML =
-        `<div class="pdf-box"><span>IFMI actual</span><strong>${ifmiActual} / 100</strong></div>` +
-        `<div class="pdf-box"><span>Mental / Estructural</span><strong>${Math.round(ultimo.mental)}% / ${Math.round(ultimo.estructural)}%</strong></div>` +
-        `<div class="pdf-box"><span>Inicial (T₀)</span><strong>${ifmiInicial !== null ? ifmiInicial : "—"}</strong></div>` +
-        `<div class="pdf-box"><span>Δ vs T₀ / Δ anterior</span><strong>${deltaT0 !== null ? fmt(deltaT0) : "—"} / ${deltaPrev !== null ? fmt(deltaPrev) : "—"}</strong></div>`;
-
-      const backdrop = document.getElementById("pdfModalBackdrop");
-      backdrop.classList.add("is-open");
-      backdrop.setAttribute("aria-hidden", "false");
-    }
-
-    function normalizarItem(item) {
-      if (!item || typeof item !== "object") return null;
-      const integrado = Number(item.integrado ?? item.indice ?? item.score ?? item.ifmi ?? NaN);
-      if (Number.isNaN(integrado)) return null;
-
-      const fechaRaw = item.fecha || item.timestamp || item.fechaLabel || "";
-      const parsedDate = new Date(fechaRaw);
-      const fechaMs = Number.isNaN(parsedDate.getTime()) ? 0 : parsedDate.getTime();
-      const zona = Number(String(item.zona ?? "").replace(/\D+/g, "") || 0);
-
-      return {
-        fecha: fechaRaw,
-        fechaMs,
-        fechaLabel: item.fechaLabel || (fechaMs ? parsedDate.toLocaleDateString("es-MX") : fechaRaw || "Sin fecha"),
-        integrado,
-        mental: Number(item.mental ?? 0),
-        estructural: Number(item.estructural ?? item.estruc ?? 0),
-        zona
-      };
-    }
-
-    function pintarMonitor(historial, atletaId, mensajeEstado = "") {
-      const badge = document.getElementById("zonaBadge");
-      const body = document.getElementById("monitorBody");
-      const hint = document.getElementById("monitorHint");
-      const msg = document.getElementById("monitorMsg");
-
-      if (mensajeEstado) msg.textContent = mensajeEstado;
-
-      const limpios = (Array.isArray(historial) ? historial : [])
-        .map(normalizarItem)
-        .filter(Boolean);
-
-      if (limpios.length === 0) {
-        badge.textContent = "Sin registro";
-        badge.className = "zona-badge";
-        hint.style.display = "none";
-        body.innerHTML = `
-          <div class="monitor-empty">
-            <strong>Línea base pendiente.</strong><br />
-            Realiza tu primer check-in para ver tu índice inicial y tu evolución longitudinal aquí.
-          </div>
-        `;
-        body.onclick = () => irAMindCheck(atletaId);
-        return;
-      }
-
-      const ordenados = [...limpios].sort((a, b) => a.fechaMs - b.fechaMs);
-      const inicial = ordenados[0];
-      const ultimo = ordenados[ordenados.length - 1];
-      const previo = ordenados.length > 1 ? ordenados[ordenados.length - 2] : null;
-
-      const deltaT0 = Math.round(ultimo.integrado - inicial.integrado);
-      const deltaPrev = previo ? Math.round(ultimo.integrado - previo.integrado) : null;
-      const fmtDelta = (v) => (v > 0 ? `+${v}` : `${v}`);
-      const clsDelta = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
-
-      const zonas = {
-        1: { txt: "Zona 1 · Fortaleza Integrada", cls: "z1" },
-        2: { txt: "Zona 2 · Fuga Estructural", cls: "z2" },
-        3: { txt: "Zona 3 · Déficit Autorregulación", cls: "z3" },
-        4: { txt: "Zona 4 · Alerta Rendimiento", cls: "z4" }
-      };
-      const z = zonas[ultimo.zona] || { txt: "Evaluado", cls: "" };
-      badge.textContent = z.txt;
-      badge.className = `zona-badge ${z.cls}`;
-
-      body.innerHTML = `
-        <div>
-          <div class="hero-label">Último corte · ${ultimo.fechaLabel}</div>
-          <div class="hero-score">${Math.round(ultimo.integrado)}<small> / 100</small></div>
-          <div class="stats-row">
-            <span class="stat-chip">Mental: <strong>${Math.round(ultimo.mental)}%</strong></span>
-            <span class="stat-chip">Estructural: <strong>${Math.round(ultimo.estructural)}%</strong></span>
-            <span class="stat-chip">Inicial (T₀): <strong>${Math.round(inicial.integrado)}</strong></span>
-            <span class="stat-chip ${clsDelta(deltaT0)}">Δ vs T₀: <strong>${fmtDelta(deltaT0)}</strong></span>
-            <span class="stat-chip ${deltaPrev !== null ? clsDelta(deltaPrev) : ""}">
-              Δ anterior: <strong>${deltaPrev !== null ? fmtDelta(deltaPrev) : "—"}</strong>
-            </span>
-          </div>
-        </div>
-      `;
-      hint.style.display = "block";
-      body.onclick = () => abrirPdfUltimoCorte(ultimo, inicial, previo, ultimoPerfilCargado);
-    }
-
-    function leerCacheHistorial(atletaId) {
-      if (!atletaId) return [];
-      try {
-        const parsed = JSON.parse(localStorage.getItem(`etl_hist_${atletaId.toLowerCase()}`) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
     }
 
     function comprimirImagen(file, maxSize, callback) {
@@ -589,70 +198,24 @@
       reader.readAsDataURL(file);
     }
 
-    async function consultarServidor(perfil, mostrarAlertas = false) {
-      const btn = document.getElementById("btnSyncMonitor");
-      const msg = document.getElementById("monitorMsg");
-
-      if (!perfil.id) {
-        msg.textContent = "Sin ID/correo en sesión.";
-        return;
+    function configurarBotonPdf(pdfUrl) {
+      const btnPdf = document.getElementById("btnUltimoPdf");
+      const statusText = document.getElementById("pdfStatusText");
+      if (pdfUrl) {
+        btnPdf.disabled = false;
+        btnPdf.removeAttribute("aria-disabled");
+        statusText.textContent = "Abrir y reimprimir en Drive";
+        btnPdf.onclick = () => window.open(pdfUrl, "_blank", "noopener,noreferrer");
+      } else {
+        btnPdf.disabled = true;
+        btnPdf.setAttribute("aria-disabled", "true");
+        statusText.textContent = "Sin PDF respaldado aún";
+        btnPdf.onclick = null;
       }
-
-      if (btn) { btn.textContent = "Actualizando..."; btn.disabled = true; }
-      msg.textContent = `Consultando ${perfil.id}...`;
-
-      try {
-        const res = await fetch(
-          `${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}&_t=${Date.now()}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        if (data && data.exists) {
-          const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
-          const nombreFinal = data.nombre || perfil.nombre;
-          const disciplinaFinal = data.deporte || restSplit.join(" - ") || perfil.disciplina;
-          const origenFinal = data.origen || origenSplit || perfil.origen;
-
-          ultimoPerfilCargado = {
-            id: perfil.id,
-            nombre: nombreFinal,
-            disciplina: disciplinaFinal,
-            origen: origenFinal
-          };
-
-          document.getElementById("atletaNombre").textContent = nombreFinal;
-          document.getElementById("atletaDisciplina").textContent = `Disciplina: ${disciplinaFinal}`;
-          document.getElementById("atletaOrigen").textContent = `Origen / Club: ${origenFinal}`;
-        }
-
-        const historial = Array.isArray(data?.historial) ? data.historial : [];
-        if (historial.length > 0) {
-          pintarMonitor(historial, perfil.id, "Sincronizado");
-          try { localStorage.setItem(`etl_hist_${perfil.id.toLowerCase()}`, JSON.stringify(historial)); } catch (_) {}
-        } else {
-          const cached = leerCacheHistorial(perfil.id);
-          pintarMonitor(cached, perfil.id, cached.length ? "Mostrando caché local" : "Sin evaluaciones aún");
-          if (mostrarAlertas) alert("El servidor aún no devolvió historial para este correo.");
-        }
-      } catch (_) {
-        const cached = leerCacheHistorial(perfil.id);
-        pintarMonitor(cached, perfil.id, cached.length ? "Sin conexión — caché local" : "Error de conexión");
-        if (mostrarAlertas) alert("No se pudo conectar. Intenta de nuevo en unos segundos.");
-      } finally {
-        if (btn) { btn.textContent = "↻ Actualizar"; btn.disabled = false; }
-      }
-    }
-
-    function sincronizarAhora(mostrarAlertas = true) {
-      consultarServidor(leerSesion(), mostrarAlertas);
     }
 
     function init() {
       const perfil = leerSesion();
-      ultimoPerfilCargado = perfil;
-
       const img = document.getElementById("atletaFoto");
       const guardada = perfil.id ? localStorage.getItem(`foto_atleta_${perfil.id.toLowerCase()}`) : "";
 
@@ -663,21 +226,13 @@
       document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfil.disciplina}`;
       document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfil.origen}`;
 
-      document.getElementById("btnEvalEvol").onclick = () => irAMindCheck(perfil.id);
-      document.getElementById("btnLogout").onclick = cerrarSesion;
+      document.getElementById("btnEvalEvol").onclick = () => {
+        window.location.href = perfil.id
+          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfil.id)}`
+          : MIND_CHECK_URL;
+      };
 
-      document.getElementById("pdfCloseBtn").addEventListener("click", () => {
-        const backdrop = document.getElementById("pdfModalBackdrop");
-        backdrop.classList.remove("is-open");
-        backdrop.setAttribute("aria-hidden", "true");
-      });
-
-      document.getElementById("pdfPrintBtn").addEventListener("click", () => {
-        window.print();
-      });
-
-      const cached = leerCacheHistorial(perfil.id);
-      pintarMonitor(cached, perfil.id, cached.length ? "Caché local" : "Cargando...");
+      configurarBotonPdf("");
 
       document.getElementById("inputFoto").addEventListener("change", (e) => {
         const file = e.target.files?.[0];
@@ -690,7 +245,27 @@
         });
       });
 
-      consultarServidor(perfil, false);
+      if (perfil.id) {
+        fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}`)
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data || !data.exists) {
+              configurarBotonPdf("");
+              return;
+            }
+            const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
+            document.getElementById("atletaNombre").textContent = data.nombre || perfil.nombre;
+            document.getElementById("atletaDisciplina").textContent = `Disciplina: ${data.deporte || restSplit.join(" - ") || perfil.disciplina}`;
+            document.getElementById("atletaOrigen").textContent = `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
+            if (!guardada && (data.foto || data.fotoUrl)) {
+              img.src = data.foto || data.fotoUrl;
+            }
+            configurarBotonPdf(data.ultimoPdfUrl || "");
+          })
+          .catch(() => configurarBotonPdf(""));
+      } else {
+        configurarBotonPdf("");
+      }
     }
 
     init();
