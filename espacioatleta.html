@@ -9,10 +9,13 @@
       --bg: #f4f5f9;
       --surface: #ffffff;
       --primary: #244777;
+      --secondary: #3e5f90;
       --text: #1a1c1e;
       --muted: #5f6b7a;
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
+      --ok-bg: #e8f5e9;
+      --ok-text: #1b5e20;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,17 +25,24 @@
       color: var(--text);
       padding: 24px;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 920px; margin: 0 auto; }
     .athlete-header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px 24px;
+      padding: 20px 24px;
       display: flex;
       align-items: center;
-      gap: 20px;
+      justify-content: space-between;
+      gap: 18px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
       margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
       flex-wrap: wrap;
     }
     .photo-box {
@@ -42,8 +52,8 @@
       gap: 8px;
     }
     .athlete-photo {
-      width: 90px;
-      height: 90px;
+      width: 86px;
+      height: 86px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary);
@@ -66,6 +76,30 @@
       font-weight: 600;
       font-size: 0.84rem;
     }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: #f8fafe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tool-btn:hover { background: #eef4fc; border-color: var(--primary); }
+    .tool-btn.logout {
+      background: #fff5f5;
+      color: #b71c1c;
+      border-color: #f3c6c6;
+    }
+    .tool-btn.logout:hover { background: #fde8e8; }
+
     .card-mental {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -73,9 +107,52 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      margin-bottom: 18px;
     }
     .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
-    .card-mental p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .card-mental p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .metric-box {
+      background: #f8fafe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .monitor-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #eef3fa;
+      color: var(--primary);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    table.hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.hist-table th, table.hist-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.hist-table th { background: #f2f6fb; color: var(--primary); }
+
     .actions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -93,7 +170,6 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      text-decoration: none;
     }
     .nav-btn:hover:not(:disabled) {
       border-color: var(--primary);
@@ -101,6 +177,11 @@
     }
     .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
     .nav-btn span { font-size: 0.84rem; color: var(--muted); }
+    .nav-btn.pdf-ready {
+      background: var(--ok-bg);
+      border-color: #81c784;
+    }
+    .nav-btn.pdf-ready strong { color: var(--ok-text); }
     .nav-btn:disabled {
       background: var(--disabled-bg);
       color: #8a94a6;
@@ -118,29 +199,64 @@
       background: #e2e6ec;
       color: #4f5968;
     }
+    @media (max-width: 720px) {
+      .monitor-grid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="athlete-header">
-      <div class="photo-box">
-        <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
-        <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
-        <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
-      </div>
-      <div>
-        <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
-        <div class="athlete-meta">
-          <span id="atletaDisciplina" class="pill">Disciplina: —</span>
-          <span id="atletaOrigen" class="pill">Origen / Club: —</span>
+      <div class="header-left">
+        <div class="photo-box">
+          <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
+          <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
+          <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
         </div>
+        <div>
+          <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
+          <div class="athlete-meta">
+            <span id="atletaDisciplina" class="pill">Disciplina: —</span>
+            <span id="atletaOrigen" class="pill">Origen / Club: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnRecargar" class="tool-btn" type="button" onclick="cargarDatosMaster(true)">↻ Recargar</button>
+        <button id="btnCerrarSesion" class="tool-btn logout" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
     </section>
 
     <section class="card-mental">
-      <h2>Desempeño mental</h2>
-      <p>Elige a dónde quieres ir.</p>
-      <div class="actions">
+      <h2>Monitor de desempeño mental</h2>
+      <p>Último marcador registrado y acceso rápido a tus acciones.</p>
+
+      <div class="monitor-status">
+        <span id="monitorZona">Zona: —</span>
+        <span id="monitorFecha">Última actualización: —</span>
+      </div>
+
+      <div class="monitor-grid">
+        <div class="metric-box">
+          <div class="metric-label">IFMI Global</div>
+          <div id="valIfmi" class="metric-val">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Dominio Mental</div>
+          <div id="valMental" class="metric-val">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Soporte Estructural</div>
+          <div id="valEstruc" class="metric-val">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Evaluaciones</div>
+          <div id="valTotalEval" class="metric-val">0</div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-bottom: 16px;">
         <button id="btnEvalEvol" class="nav-btn" type="button">
           <strong>Evaluación / evolución (comparativo)</strong>
           <span>Abrir Mind-Check</span>
@@ -157,16 +273,37 @@
           <span class="badge-soon">En desarrollo</span>
         </button>
       </div>
+
+      <div class="history-table-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>Registro</th>
+              <th>Tipo</th>
+              <th>IFMI</th>
+              <th>Mental</th>
+              <th>Estructural</th>
+              <th>Zona</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistorial">
+            <tr><td colspan="6" style="color:var(--muted);">Cargando histórico...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </div>
 
   <script>
     const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwZe50OFNskLKGmddYHfWxlzkOjocHKdOqfyeVpcfE5M7aDkpUrOAZgRWrcu5LLaesg/exec";
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
+    const LOGIN_URL = "https://entulimite.github.io/mind-check/";
 
     const AVATAR_FALLBACK =
       "data:image/svg+xml;utf8," +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
+
+    let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -204,31 +341,136 @@
       if (pdfUrl) {
         btnPdf.disabled = false;
         btnPdf.removeAttribute("aria-disabled");
+        btnPdf.classList.add("pdf-ready");
         statusText.textContent = "Abrir y reimprimir en Drive";
         btnPdf.onclick = () => window.open(pdfUrl, "_blank", "noopener,noreferrer");
       } else {
         btnPdf.disabled = true;
         btnPdf.setAttribute("aria-disabled", "true");
+        btnPdf.classList.remove("pdf-ready");
         statusText.textContent = "Sin PDF respaldado aún";
         btnPdf.onclick = null;
       }
     }
 
+    function renderMonitor(historial) {
+      const lista = Array.isArray(historial) ? historial : [];
+      document.getElementById("valTotalEval").textContent = String(lista.length);
+
+      const tbody = document.getElementById("tbodyHistorial");
+      if (!lista.length) {
+        document.getElementById("valIfmi").textContent = "—";
+        document.getElementById("valMental").textContent = "—";
+        document.getElementById("valEstruc").textContent = "—";
+        document.getElementById("monitorZona").textContent = "Zona: Sin registros";
+        document.getElementById("monitorFecha").textContent = "Última actualización: —";
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Aún no hay evaluaciones registradas.</td></tr>';
+        return;
+      }
+
+      const ultimo = lista[lista.length - 1];
+      const ifmi = Number(ultimo.integrado ?? ultimo.ifmi ?? 0).toFixed(1);
+      const mental = Number(ultimo.mental ?? 0).toFixed(1);
+      const estruc = Number(ultimo.estructural ?? ultimo.estruc ?? 0).toFixed(1);
+      const zonaNum = ultimo.zona || 4;
+
+      document.getElementById("valIfmi").textContent = `${ifmi}%`;
+      document.getElementById("valMental").textContent = `${mental}%`;
+      document.getElementById("valEstruc").textContent = `${estruc}%`;
+      document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaNum}`;
+      document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.fechaLabel || ultimo.label || "Reciente"}`;
+
+      const filas = [...lista].reverse().slice(0, 10).map((item) => {
+        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
+        const rMental = Number(item.mental ?? 0).toFixed(1);
+        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
+        return `
+          <tr>
+            <td>${item.fechaLabel || item.label || "—"}</td>
+            <td>${item.tipo || "Evaluación"}</td>
+            <td><strong>${rIfmi}%</strong></td>
+            <td>${rMental}%</td>
+            <td>${rEstruc}%</td>
+            <td>ZONA ${item.zona || "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = filas;
+    }
+
+    function cargarDatosMaster(mostrarEstado = false) {
+      if (!perfilActual.id) {
+        configurarBotonPdf("");
+        renderMonitor([]);
+        return;
+      }
+
+      const btnRecargar = document.getElementById("btnRecargar");
+      if (mostrarEstado && btnRecargar) {
+        btnRecargar.disabled = true;
+        btnRecargar.textContent = "↻ Cargando...";
+      }
+
+      fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfilActual.id)}&_t=${Date.now()}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (!data || !data.exists) {
+            configurarBotonPdf("");
+            renderMonitor([]);
+            return;
+          }
+          const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
+          perfilActual.nombre = data.nombre || perfilActual.nombre;
+          perfilActual.disciplina = data.deporte || restSplit.join(" - ") || perfilActual.disciplina;
+          perfilActual.origen = data.origen || origenSplit || perfilActual.origen;
+
+          document.getElementById("atletaNombre").textContent = perfilActual.nombre;
+          document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfilActual.disciplina}`;
+          document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfilActual.origen}`;
+
+          const img = document.getElementById("atletaFoto");
+          const guardada = localStorage.getItem(`foto_atleta_${perfilActual.id.toLowerCase()}`) || "";
+          if (!guardada && (data.foto || data.fotoUrl)) {
+            img.src = data.foto || data.fotoUrl;
+          }
+
+          renderMonitor(data.historial || []);
+          configurarBotonPdf(data.ultimoPdfUrl || "");
+        })
+        .catch(() => {
+          configurarBotonPdf("");
+        })
+        .finally(() => {
+          if (btnRecargar) {
+            btnRecargar.disabled = false;
+            btnRecargar.textContent = "↻ Recargar";
+          }
+        });
+    }
+
+    function cerrarSesion() {
+      try {
+        sessionStorage.removeItem("atleta_mindcheck");
+      } catch (_) {}
+      window.location.href = LOGIN_URL;
+    }
+
     function init() {
-      const perfil = leerSesion();
+      perfilActual = leerSesion();
       const img = document.getElementById("atletaFoto");
-      const guardada = perfil.id ? localStorage.getItem(`foto_atleta_${perfil.id.toLowerCase()}`) : "";
+      const guardada = perfilActual.id ? localStorage.getItem(`foto_atleta_${perfilActual.id.toLowerCase()}`) : "";
 
       img.src = guardada || AVATAR_FALLBACK;
       img.onerror = () => { img.src = AVATAR_FALLBACK; };
 
-      document.getElementById("atletaNombre").textContent = perfil.nombre;
-      document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfil.disciplina}`;
-      document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfil.origen}`;
+      document.getElementById("atletaNombre").textContent = perfilActual.nombre;
+      document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfilActual.disciplina}`;
+      document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfilActual.origen}`;
 
       document.getElementById("btnEvalEvol").onclick = () => {
-        window.location.href = perfil.id
-          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfil.id)}`
+        window.location.href = perfilActual.id
+          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
           : MIND_CHECK_URL;
       };
 
@@ -239,33 +481,13 @@
         if (!file) return;
         comprimirImagen(file, 360, (dataUrl) => {
           img.src = dataUrl;
-          if (perfil.id) {
-            try { localStorage.setItem(`foto_atleta_${perfil.id.toLowerCase()}`, dataUrl); } catch (_) {}
+          if (perfilActual.id) {
+            try { localStorage.setItem(`foto_atleta_${perfilActual.id.toLowerCase()}`, dataUrl); } catch (_) {}
           }
         });
       });
 
-      if (perfil.id) {
-        fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfil.id)}`)
-          .then((r) => r.json())
-          .then((data) => {
-            if (!data || !data.exists) {
-              configurarBotonPdf("");
-              return;
-            }
-            const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
-            document.getElementById("atletaNombre").textContent = data.nombre || perfil.nombre;
-            document.getElementById("atletaDisciplina").textContent = `Disciplina: ${data.deporte || restSplit.join(" - ") || perfil.disciplina}`;
-            document.getElementById("atletaOrigen").textContent = `Origen / Club: ${data.origen || origenSplit || perfil.origen}`;
-            if (!guardada && (data.foto || data.fotoUrl)) {
-              img.src = data.foto || data.fotoUrl;
-            }
-            configurarBotonPdf(data.ultimoPdfUrl || "");
-          })
-          .catch(() => configurarBotonPdf(""));
-      } else {
-        configurarBotonPdf("");
-      }
+      cargarDatosMaster(false);
     }
 
     init();
