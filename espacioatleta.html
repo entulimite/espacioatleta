@@ -434,51 +434,24 @@
       if (e.target && e.target.id === "modalPdf") cerrarModalPdf();
     }
 
-    function imprimirRegistro(item) {
-      const ifmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
-      const mental = Number(item.mental ?? 0).toFixed(1);
-      const estruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
-      const zona = item.zona || "—";
-      const fecha = item.fechaLabel || item.label || "Sin fecha";
-      const tipo = item.tipo || "Evaluación";
-
-      const html = `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Reporte Mind-Check — ${perfilActual.nombre}</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 28px; color: #1a1c1e; }
-    h1 { color: #244777; margin: 0 0 6px; }
-    .meta { color: #555; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
-    th { background: #eef3fa; color: #244777; }
-    .btn { background: #2e7d32; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    @media print { .btn { display: none; } }
-  </style>
-</head>
-<body>
-  <h1>@EnTuLímite Mind-Check — Reporte para Impresión</h1>
-  <div class="meta">Atleta: <strong>${perfilActual.nombre}</strong> | Disciplina: ${perfilActual.disciplina} | Corte: ${fecha} (${tipo})</div>
-  <table>
-    <tr><th>IFMI Global</th><th>Dominio Mental</th><th>Soporte Estructural</th><th>Zona</th></tr>
-    <tr><td>${ifmi}%</td><td>${mental}%</td><td>${estruc}%</td><td>ZONA ${zona}</td></tr>
-  </table>
-  <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
-</body>
-</html>`;
-
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
+    function reimprimirFichaCompleta(item, indexFromLatest) {
+      const urlPdf = item.pdfUrl || item.pdf_url || (indexFromLatest === 0 ? ultimoPdfUrlActual : "");
+      if (urlPdf) {
+        abrirPdfDrive(urlPdf);
+        return;
+      }
+      const sep = MIND_CHECK_URL.includes("?") ? "&" : "?";
+      const corte = encodeURIComponent(item.fechaLabel || item.label || "");
+      const targetUrl = perfilActual.id
+        ? `${MIND_CHECK_URL}${sep}atleta=${encodeURIComponent(perfilActual.id)}&reimprimir=1&corte=${corte}`
+        : `${MIND_CHECK_URL}${sep}reimprimir=1`;
       const a = document.createElement("a");
-      a.href = blobUrl;
+      a.href = targetUrl;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
     }
 
     function renderListaReportes(historial, ultimoPdfUrl) {
@@ -537,7 +510,7 @@
         btnPrint.type = "button";
         btnPrint.className = urlPdf ? "btn-mini ghost" : "btn-mini";
         btnPrint.textContent = "Reimprimir ficha";
-        btnPrint.onclick = () => imprimirRegistro(item);
+        btnPrint.onclick = () => reimprimirFichaCompleta(item, idx);
         btns.appendChild(btnPrint);
 
         row.appendChild(meta);
