@@ -98,6 +98,24 @@
       font-weight: 600;
       margin-bottom: 12px;
     }
+    .zone-note {
+      background: #f8fafe;
+      border-left: 4px solid var(--primary);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .zone-note .zone-strategy {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
     .monitor-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -233,6 +251,10 @@
         <span id="monitorFecha">Última actualización: —</span>
       </div>
 
+      <div id="zonaDescripcion" class="zone-note">
+        <strong>Zona:</strong> Sin registro de zona todavía.
+      </div>
+
       <div class="monitor-grid">
         <div class="metric-box">
           <div class="metric-label">IFMI Global</div>
@@ -307,6 +329,29 @@
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
     const LOGIN_URL = "https://www.entulimite.com/p%C3%A1gina-principal";
 
+    const TEXTOS_ZONA = {
+      1: {
+        titulo: "ZONA 1: FORTALEZA INTEGRADA",
+        descripcion: "Atleta constante en cuerpo y mente. Sus hábitos físicos sostienen sus rituales mentales. Alineación total.",
+        estrategia: "Afinación fina, liderazgo, simulación de escenarios de máxima presión y consolidación de hábitos. (Planificar escenarios simulados de alta presión psicológica, objetivos muy claros en rendimiento y resultado, coordinar muy bien con las cargas de trabajo y en la etapa del ciclo competitivo, solicitar asesoría al especialista en psicología deportiva)."
+      },
+      2: {
+        titulo: "ZONA 2: FUGA ESTRUCTURAL",
+        descripcion: "Mente entrenada, pero el rendimiento disminuye por fallas en la estructura deportiva, entorno o físico (sueño, nutrición, descanso, salud física, etc.).",
+        estrategia: "Padres/entrenadores: El problema no es la mente, sino la falta de soporte, descanso o salud física estructural. Identificar las áreas de oportunidad estructural y definir objetivos con base a ello."
+      },
+      3: {
+        titulo: "ZONA 3: DÉFICIT AUTORREGULACIÓN",
+        descripcion: "Cumple con la estructura de soporte, pero carece de constancia en sus 5 rituales mentales diarios (Protocolo mental).",
+        estrategia: "Atleta: Ajustar la micro-rutina diaria y establecer anclajes cortos para automatizar confianza sin depender de lo externo ni de resultados, trabajar en las áreas de oportunidad del aspecto mental y solicitar asesoría con el especialista en psicología deportiva."
+      },
+      4: {
+        titulo: "ZONA 4: ALERTA RENDIMIENTO",
+        descripcion: "Vulnerabilidad crítica en hábitos de vida y en control emocional/mental. Opera bajo el mínimo funcional.",
+        estrategia: "Reestructuración total: Sesión prioritaria profunda entre atleta, padres, entrenadores con el especialista en psicología deportiva para reconstruir toda la base estructural y mental."
+      }
+    };
+
     const AVATAR_FALLBACK =
       "data:image/svg+xml;utf8," +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
@@ -349,6 +394,28 @@
       const signo = diff > 0 ? "+" : "";
       el.textContent = `1.ª: ${base.toFixed(1)}% (${signo}${diff.toFixed(1)})`;
       el.className = "metric-delta " + (diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "");
+    }
+
+    function actualizarDescripcionZona(zona, textoBackend = "") {
+      const el = document.getElementById("zonaDescripcion");
+      const z = String(zona ?? "").trim();
+      if (!z && !textoBackend) {
+        el.innerHTML = "<strong>Zona:</strong> Sin registro de zona todavía.";
+        return;
+      }
+      const num = z.replace(/\D+/g, "");
+      const info = TEXTOS_ZONA[num];
+
+      if (info) {
+        el.innerHTML = `
+          <div><strong>${info.titulo}:</strong> ${info.descripcion}</div>
+          <div class="zone-strategy"><strong>Estrategia:</strong> ${info.estrategia}</div>
+        `;
+      } else if (textoBackend) {
+        el.innerHTML = `<strong>Zona ${z || ""}:</strong> ${textoBackend}`;
+      } else {
+        el.innerHTML = `<strong>Zona ${z}:</strong> Sin definición cargada para este identificador.`;
+      }
     }
 
     function renderHistoricoModal(lista) {
@@ -408,6 +475,7 @@
         document.getElementById("monitorZona").textContent = "Zona: Sin registros";
         document.getElementById("monitorFecha").textContent = "Última actualización: —";
         document.getElementById("comparativoResumen").textContent = "Comparativo 1.ª evaluación vs. última evaluación.";
+        actualizarDescripcionZona("");
         return;
       }
 
@@ -430,10 +498,13 @@
       formatoDelta(uMental, pMental, document.getElementById("deltaMental"));
       formatoDelta(uEstruc, pEstruc, document.getElementById("deltaEstruc"));
 
-      document.getElementById("monitorZona").textContent = `Zona: ZONA ${ultima.zona || "—"}`;
+      const zonaActual = ultima.zona || "—";
+      const textoBackend = ultima.zonaDescripcion || ultima.descripcionZona || ultima.zonaTexto || "";
+      document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaActual}`;
       document.getElementById("monitorFecha").textContent = `Última actualización: ${ultima.fechaLabel || ultima.label || "Reciente"}`;
       document.getElementById("comparativoResumen").textContent =
         `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI ${pIfmi.toFixed(1)}% → Última (${ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
+      actualizarDescripcionZona(ultima.zona, textoBackend);
     }
 
     function cargarDatosMaster(mostrarEstado = false) {
