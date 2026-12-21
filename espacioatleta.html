@@ -262,6 +262,17 @@
       color: var(--primary);
       border-color: var(--border);
     }
+    .modal-notice {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    .modal-notice.show { display: block; }
 
     @media (max-width: 720px) {
       .monitor-grid { grid-template-columns: repeat(2, 1fr); }
@@ -354,6 +365,7 @@
           </div>
         </div>
       </div>
+      <div id="modalNotice" class="modal-notice"></div>
     </div>
   </div>
 
@@ -411,7 +423,7 @@
 
     function abrirPdfDrive(url) {
       const finalUrl = normalizarUrlDrive(url);
-      if (!finalUrl) return;
+      if (!finalUrl) return false;
       const a = document.createElement("a");
       a.href = finalUrl;
       a.target = "_blank";
@@ -419,9 +431,25 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
+      return true;
+    }
+
+    function mostrarAvisoModal(msg) {
+      const el = document.getElementById("modalNotice");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function limpiarAvisoModal() {
+      const el = document.getElementById("modalNotice");
+      if (!el) return;
+      el.textContent = "";
+      el.classList.remove("show");
     }
 
     function abrirModalPdf() {
+      limpiarAvisoModal();
       renderListaReportes(historialActual, ultimoPdfUrlActual);
       document.getElementById("modalPdf").classList.add("open");
     }
@@ -435,23 +463,12 @@
     }
 
     function reimprimirFichaCompleta(item, indexFromLatest) {
-      const urlPdf = item.pdfUrl || item.pdf_url || (indexFromLatest === 0 ? ultimoPdfUrlActual : "");
+      const urlPdf = item.pdfUrl || item.pdf_url || (indexFromLatest === 0 ? ultimoPdfUrlActual : "") || ultimoPdfUrlActual;
       if (urlPdf) {
         abrirPdfDrive(urlPdf);
         return;
       }
-      const sep = MIND_CHECK_URL.includes("?") ? "&" : "?";
-      const corte = encodeURIComponent(item.fechaLabel || item.label || "");
-      const targetUrl = perfilActual.id
-        ? `${MIND_CHECK_URL}${sep}atleta=${encodeURIComponent(perfilActual.id)}&reimprimir=1&corte=${corte}`
-        : `${MIND_CHECK_URL}${sep}reimprimir=1`;
-      const a = document.createElement("a");
-      a.href = targetUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      mostrarAvisoModal("Este corte aún no tiene PDF respaldado en Drive (columna AV en Evaluaciones_Historico). Haz clic en ↻ Recargar o revisa el respaldo del último envío.");
     }
 
     function renderListaReportes(historial, ultimoPdfUrl) {
@@ -509,7 +526,7 @@
         const btnPrint = document.createElement("button");
         btnPrint.type = "button";
         btnPrint.className = urlPdf ? "btn-mini ghost" : "btn-mini";
-        btnPrint.textContent = "Reimprimir ficha";
+        btnPrint.textContent = urlPdf ? "Reimprimir PDF" : "Sin PDF en Drive";
         btnPrint.onclick = () => reimprimirFichaCompleta(item, idx);
         btns.appendChild(btnPrint);
 
@@ -529,7 +546,7 @@
         statusText.textContent = "Ver listado y abrir PDF en Drive";
       } else if (totalRegistros > 0) {
         btnPdf.classList.remove("pdf-ready");
-        statusText.textContent = "Ver listado para reimprimir";
+        statusText.textContent = "Ver listado de cortes";
       } else {
         btnPdf.classList.remove("pdf-ready");
         statusText.textContent = "Elegir reporte para ver o reimprimir";
