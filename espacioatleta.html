@@ -106,7 +106,6 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      margin-bottom: 18px;
     }
     .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
     .card-mental p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
@@ -164,6 +163,11 @@
     }
     .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
     .nav-btn span { font-size: 0.84rem; color: var(--muted); }
+    .nav-btn.pdf-ready {
+      background: var(--ok-bg);
+      border-color: #81c784;
+    }
+    .nav-btn.pdf-ready strong { color: var(--ok-text); }
     .nav-btn:disabled {
       background: var(--disabled-bg);
       color: #8a94a6;
@@ -182,11 +186,49 @@
       color: #4f5968;
     }
 
-    .pdf-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    /* Modal oculto hasta darle clic a la tarjeta PDF */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 22px 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.1rem; }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: #f8fafe;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .pdf-list { display: flex; flex-direction: column; gap: 10px; }
     .pdf-item {
       display: flex;
       justify-content: space-between;
@@ -285,6 +327,11 @@
           <span>Abrir Mind-Check</span>
         </button>
 
+        <button id="btnUltimoPdf" class="nav-btn" type="button" onclick="abrirModalPdf()">
+          <strong>Último resultado PDF (Drive)</strong>
+          <span id="pdfStatusText">Elegir reporte para ver o reimprimir</span>
+        </button>
+
         <button class="nav-btn" type="button" disabled aria-disabled="true">
           <strong>Riesgo de lesiones</strong>
           <span>Aún no desarrollado</span>
@@ -292,10 +339,14 @@
         </button>
       </div>
     </section>
+  </div>
 
-    <section class="card-mental">
-      <h2>Reportes / PDFs para imprimir</h2>
-      <p>Selecciona el corte que quieras abrir o reimprimir.</p>
+  <div id="modalPdf" class="modal-backdrop" onclick="cerrarModalFondo(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Reportes / PDFs para imprimir</h3>
+        <button type="button" class="modal-close" onclick="cerrarModalPdf()">✕</button>
+      </div>
       <div id="listaReportesPdf" class="pdf-list">
         <div class="pdf-item">
           <div class="pdf-meta">
@@ -304,7 +355,7 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
@@ -317,6 +368,8 @@
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
 
     let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
+    let historialActual = [];
+    let ultimoPdfUrlActual = "";
 
     function leerSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -346,6 +399,19 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function abrirModalPdf() {
+      renderListaReportes(historialActual, ultimoPdfUrlActual);
+      document.getElementById("modalPdf").classList.add("open");
+    }
+
+    function cerrarModalPdf() {
+      document.getElementById("modalPdf").classList.remove("open");
+    }
+
+    function cerrarModalFondo(e) {
+      if (e.target && e.target.id === "modalPdf") cerrarModalPdf();
     }
 
     function imprimirRegistro(item) {
@@ -455,6 +521,23 @@
       });
     }
 
+    function configurarBotonPdf(pdfUrl, totalRegistros) {
+      ultimoPdfUrlActual = pdfUrl || "";
+      const btnPdf = document.getElementById("btnUltimoPdf");
+      const statusText = document.getElementById("pdfStatusText");
+
+      if (ultimoPdfUrlActual) {
+        btnPdf.classList.add("pdf-ready");
+        statusText.textContent = "Ver listado y abrir PDF en Drive";
+      } else if (totalRegistros > 0) {
+        btnPdf.classList.remove("pdf-ready");
+        statusText.textContent = "Ver listado para reimprimir";
+      } else {
+        btnPdf.classList.remove("pdf-ready");
+        statusText.textContent = "Elegir reporte para ver o reimprimir";
+      }
+    }
+
     function renderMonitor(historial) {
       const lista = Array.isArray(historial) ? historial : [];
       document.getElementById("valTotalEval").textContent = String(lista.length);
@@ -483,8 +566,9 @@
 
     function cargarDatosMaster(mostrarEstado = false) {
       if (!perfilActual.id) {
+        historialActual = [];
         renderMonitor([]);
-        renderListaReportes([], "");
+        configurarBotonPdf("", 0);
         return;
       }
 
@@ -498,8 +582,9 @@
         .then((r) => r.json())
         .then((data) => {
           if (!data || !data.exists) {
+            historialActual = [];
             renderMonitor([]);
-            renderListaReportes([], "");
+            configurarBotonPdf("", 0);
             return;
           }
           const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
@@ -517,12 +602,12 @@
             img.src = data.foto || data.fotoUrl;
           }
 
-          const historial = data.historial || [];
-          renderMonitor(historial);
-          renderListaReportes(historial, data.ultimoPdfUrl || "");
+          historialActual = data.historial || [];
+          renderMonitor(historialActual);
+          configurarBotonPdf(data.ultimoPdfUrl || "", historialActual.length);
         })
         .catch(() => {
-          renderListaReportes([], "");
+          configurarBotonPdf("", historialActual.length);
         })
         .finally(() => {
           if (btnRecargar) {
