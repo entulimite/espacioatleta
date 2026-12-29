@@ -1,670 +1,376 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Espacio del Atleta — @EnTuLímite</title>
-  <style>
-    :root {
-      --bg: #f4f5f9;
-      --surface: #ffffff;
-      --primary: #244777;
-      --text: #1a1c1e;
-      --muted: #5f6b7a;
-      --border: #dce3ec;
-      --disabled-bg: #f1f3f6;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-    }
-    .wrap { max-width: 940px; margin: 0 auto; }
-    .athlete-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .header-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .photo-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .athlete-photo {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--primary);
-      background: #e9eff7;
-    }
-    .photo-btn { font-size: 0.8rem; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; }
-    .athlete-name { margin: 0 0 8px; font-size: 1.35rem; color: var(--primary); }
-    .athlete-meta { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      background: #eef3fa;
-      color: var(--primary);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.84rem;
-    }
-    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .tool-btn {
-      border: 1px solid var(--border);
-      background: #f8fafe;
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 9px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .tool-btn:hover { background: #eef4fc; border-color: var(--primary); }
-    .tool-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tool-btn.logout { background: #fff5f5; color: #b71c1c; border-color: #f3c6c6; }
-    .tool-btn.logout:hover { background: #fde8e8; }
+<!-- ESTILOS DEL MÓDULO (Aislados con prefijo .etl-espacio- para no chocar con tu CSS) -->
+<style>
+  .etl-espacio-wrap {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+    color: #111827;
+  }
 
-    .card-mental {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--primary);
-      border-radius: 14px;
-      padding: 22px 24px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      margin-bottom: 18px;
-    }
-    .card-mental h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
-    .card-mental p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+  /* Botones / Modos */
+  .etl-mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .etl-mode-btn {
+    padding: 10px 18px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #374151;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.15s ease;
+  }
+  .etl-mode-btn:hover {
+    background: #f3f4f6;
+  }
+  .etl-mode-btn.active {
+    background: #111827;
+    color: #ffffff;
+    border-color: #111827;
+  }
 
-    .monitor-status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: #eef3fa;
-      color: var(--primary);
-      padding: 10px 14px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-    .zone-note {
-      background: #f8fafe;
-      border-left: 4px solid var(--primary);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      color: var(--text);
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-    .zone-note .zone-strategy {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
-    .monitor-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .metric-box {
-      background: #f8fafe;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .metric-label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
-    .metric-delta { font-size: 0.78rem; font-weight: 700; margin-top: 4px; color: var(--muted); }
-    .delta-up { color: #1b5e20; }
-    .delta-down { color: #b71c1c; }
+  /* Monitor (arriba) */
+  .etl-monitor-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .etl-monitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .etl-monitor-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .etl-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .etl-kpi-box {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .etl-kpi-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+  .etl-kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
 
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-    .nav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
-      padding: 16px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f8fafe;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-    }
-    .nav-btn:hover:not(:disabled) { border-color: var(--primary); background: #eef4fc; }
-    .nav-btn.active {
-      border-color: var(--primary);
-      background: #e6eef9;
-      box-shadow: 0 0 0 2px rgba(36, 71, 119, 0.15);
-    }
-    .nav-btn strong { color: var(--primary); font-size: 0.98rem; }
-    .nav-btn span { font-size: 0.84rem; color: var(--muted); }
-    .nav-btn:disabled { background: var(--disabled-bg); color: #8a94a6; cursor: not-allowed; opacity: 0.85; }
-    .badge-soon {
-      margin-top: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e2e6ec;
-      color: #4f5968;
-    }
+  /* Badge / Semáforo */
+  .etl-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .etl-badge-green { background: #dcfce7; color: #166534; }
+  .etl-badge-yellow { background: #fef9c3; color: #854d0e; }
+  .etl-badge-red { background: #fee2e2; color: #991b1b; }
 
-    .context-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-      align-items: center;
-    }
-    .history-panel {
-      margin-top: 18px;
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-    }
-    .history-panel h3 {
-      margin: 0 0 10px;
-      font-size: 1rem;
-      color: var(--primary);
-    }
-    .history-table-wrap { overflow-x: auto; }
-    table.hist-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    table.hist-table th, table.hist-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-    table.hist-table th { background: #f2f6fb; color: var(--primary); }
+  /* Sección inferior (consulta / acción) */
+  .etl-panel-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .etl-actions-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .etl-btn-primary {
+    padding: 9px 16px;
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+  }
+  .etl-btn-secondary {
+    padding: 9px 16px;
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+  }
 
-    @media (max-width: 720px) {
-      .monitor-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <section class="athlete-header">
-      <div class="header-left">
-        <div class="photo-box">
-          <img id="atletaFoto" class="athlete-photo" src="" alt="Foto del atleta" />
-          <label class="photo-btn" for="inputFoto">Subir / cambiar foto</label>
-          <input id="inputFoto" type="file" accept="image/*" style="display:none;" />
-        </div>
-        <div>
-          <h1 id="atletaNombre" class="athlete-name">Atleta</h1>
-          <div class="athlete-meta">
-            <span id="atletaDisciplina" class="pill">Disciplina: —</span>
-            <span id="atletaOrigen" class="pill">Origen / Club: —</span>
-          </div>
-        </div>
-      </div>
+  /* Tabla histórica (solo consulta) */
+  .etl-table-wrap {
+    overflow-x: auto;
+  }
+  .etl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .etl-table th, .etl-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .etl-table th {
+    background: #f9fafb;
+    color: #4b5563;
+    font-weight: 600;
+  }
+</style>
 
-      <div class="header-actions">
-        <button id="btnRecargar" class="tool-btn" type="button" onclick="cargarDatosMaster(true)">↻ Recargar</button>
-        <button id="btnCerrarSesion" class="tool-btn logout" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
-      </div>
-    </section>
-
-    <section class="card-mental">
-      <h2 id="monitorTitulo">Monitor de desempeño mental</h2>
-      <p id="comparativoResumen">Comparativo 1.ª evaluación vs. última evaluación.</p>
-
-      <div class="monitor-status">
-        <span id="monitorZona">Zona: —</span>
-        <span id="monitorFecha">Última actualización: —</span>
-      </div>
-
-      <div id="zonaDescripcion" class="zone-note">
-        <strong>Zona:</strong> Sin registro de zona todavía.
-      </div>
-
-      <div class="monitor-grid">
-        <div class="metric-box">
-          <div id="lblMetric1" class="metric-label">IFMI Global</div>
-          <div id="valIfmi" class="metric-val">—</div>
-          <div id="deltaIfmi" class="metric-delta">1.ª: —</div>
-        </div>
-        <div class="metric-box">
-          <div id="lblMetric2" class="metric-label">Dominio Mental</div>
-          <div id="valMental" class="metric-val">—</div>
-          <div id="deltaMental" class="metric-delta">1.ª: —</div>
-        </div>
-        <div class="metric-box">
-          <div id="lblMetric3" class="metric-label">Soporte Estructural</div>
-          <div id="valEstruc" class="metric-val">—</div>
-          <div id="deltaEstruc" class="metric-delta">1.ª: —</div>
-        </div>
-        <div class="metric-box">
-          <div id="lblMetric4" class="metric-label">Evaluaciones</div>
-          <div id="valTotalEval" class="metric-val">0</div>
-          <div id="deltaCortes" class="metric-delta">Base → Actual</div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="btnModoEvaluacion" class="nav-btn active" type="button" onclick="cambiarModo('evaluacion')">
-          <strong>Evaluación (Radiografía)</strong>
-          <span>Monitor estructural y cortes registrados</span>
-        </button>
-
-        <button id="btnModoProgreso" class="nav-btn" type="button" onclick="cambiarModo('progreso')">
-          <strong>Progreso (comparativo)</strong>
-          <span>Mejor versión vs. Peor momento / actual</span>
-        </button>
-
-        <button class="nav-btn" type="button" disabled aria-disabled="true">
-          <strong>Riesgo de lesiones</strong>
-          <span>Aún no desarrollado</span>
-          <span class="badge-soon">En desarrollo</span>
-        </button>
-      </div>
-
-      <div class="context-actions">
-        <button id="btnAccionPrincipal" class="tool-btn primary" type="button">
-          Ir a Evaluación Mind-Check
-        </button>
-        <a id="linkUltimoPdf" class="tool-btn" href="#" target="_blank" rel="noopener" style="display:none; text-decoration:none;">
-          Ver último PDF
-        </a>
-      </div>
-
-      <div class="history-panel">
-        <h3 id="tituloHistoricoContextual">Histórico de evaluaciones (solo consulta)</h3>
-        <div class="history-table-wrap">
-          <table class="hist-table">
-            <thead id="theadHistorialContextual"></thead>
-            <tbody id="tbodyHistorialContextual">
-              <tr><td colspan="6" style="color:var(--muted);">Cargando histórico...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+<!-- ESTRUCTURA HTML -->
+<div class="etl-espacio-wrap">
+  <!-- Botones de modo -->
+  <div class="etl-mode-tabs" role="tablist">
+    <button class="etl-mode-btn active" data-mode="evaluacion" onclick="cambiarModoEspacio('evaluacion')">Evaluación</button>
+    <button class="etl-mode-btn" data-mode="progreso" onclick="cambiarModoEspacio('progreso')">Progreso</button>
+    <button class="etl-mode-btn" data-mode="lesiones" onclick="cambiarModoEspacio('lesiones')">Lesiones</button>
   </div>
 
-  <script>
-    const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwZe50OFNskLKGmddYHfWxlzkOjocHKdOqfyeVpcfE5M7aDkpUrOAZgRWrcu5LLaesg/exec";
-    const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
-    const PROGRESO_URL = "https://entulimite.github.io/mind-check/";
-    const LOGIN_URL = "https://www.entulimite.com/p%C3%A1gina-principal";
+  <!-- Monitor (arriba) -->
+  <div class="etl-monitor-card">
+    <div class="etl-monitor-header">
+      <h3 class="etl-monitor-title" id="etl-monitor-titulo">Monitor — Evaluación (base actual)</h3>
+      <div id="etl-pdf-acceso"></div>
+    </div>
+    <div class="etl-kpi-grid" id="etl-kpi-grid"></div>
+  </div>
 
-    const TEXTOS_ZONA = {
-      1: {
-        titulo: "ZONA 1: FORTALEZA INTEGRADA",
-        descripcion: "Atleta constante en cuerpo y mente. Sus hábitos físicos sostienen sus rituales mentales. Alineación total.",
-        estrategia: "Afinación fina, liderazgo, simulación de escenarios de máxima presión y consolidación de hábitos."
+  <!-- Debajo (consulta / acción) -->
+  <div class="etl-panel-card">
+    <div class="etl-actions-row" id="etl-actions-row"></div>
+    <div class="etl-table-wrap" id="etl-table-wrap"></div>
+  </div>
+</div>
+
+<!-- LÓGICA JS -->
+<script>
+  // Datos de prueba (sustituye esto por los datos reales de tu fetch / Sheets)
+  const DATA_ESPACIO = {
+    evaluacion: {
+      monitor: {
+        ifmiGlobal: "78 / 100",
+        dominioMental: "81%",
+        soporteEstructural: "112 / 140",
+        zona: "Óptima",
+        deltaPrimera: "+6 pts"
       },
-      2: {
-        titulo: "ZONA 2: FUGA ESTRUCTURAL",
-        descripcion: "Mente entrenada, pero el rendimiento disminuye por fallas en la estructura deportiva, entorno o físico.",
-        estrategia: "Revisar soporte, descanso o salud física estructural y definir objetivos con base en ello."
+      ultimoPdfUrl: "#ultimo-pdf-radiografia", // URL real del último PDF generado
+      urlRadiografia: "#lanzador-radiografia", // Enlace a la Radiografía / Mind-check
+      historico: [
+        { fecha: "2026-12-20", ifmi: 78, mental: "81%", estructural: "112/140", zona: "Óptima" },
+        { fecha: "2026-11-10", ifmi: 75, mental: "78%", estructural: "108/140", zona: "Estable" },
+        { fecha: "2026-10-05", ifmi: 72, mental: "74%", estructural: "104/140", zona: "Estable" }
+      ]
+    },
+    progreso: {
+      monitor: {
+        prime: "85 pts",
+        peorMomento: "64 pts",
+        brecha: "21 pts (24.7%)",
+        deltaPrevio: "+3 pts"
       },
-      3: {
-        titulo: "ZONA 3: DÉFICIT AUTORREGULACIÓN",
-        descripcion: "Cumple con la estructura de soporte, pero carece de constancia en sus 5 rituales mentales diarios.",
-        estrategia: "Ajustar la micro-rutina diaria y establecer anclajes cortos para automatizar confianza."
+      ultimoPdfComparativoUrl: "#ultimo-pdf-comparativo", // Vacío "" si no aplica
+      urlLanzadorComparativo: "#lanzador-comparativo",
+      historico: [
+        { fecha: "2026-12-20", prime: 85, peor: 64, brecha: "21 pts (24.7%)", delta: "+3 pts" },
+        { fecha: "2026-11-10", prime: 82, peor: 62, brecha: "20 pts (24.4%)", delta: "+2 pts" },
+        { fecha: "2026-10-05", prime: 80, peor: 60, brecha: "20 pts (25.0%)", delta: "Base" }
+      ]
+    },
+    lesiones: {
+      monitor: {
+        semaforo: "Amarillo", // Verde | Amarillo | Rojo
+        factorCritico: "Molestia rodilla izq. (3/10)",
+        tendencia: "Estable"
       },
-      4: {
-        titulo: "ZONA 4: ALERTA RENDIMIENTO",
-        descripcion: "Vulnerabilidad crítica en hábitos de vida y en control emocional/mental.",
-        estrategia: "Reestructuración total con asesoría del especialista en psicología deportiva."
-      }
-    };
+      corteVigenteUrl: "#corte-vigente-lesiones", // Opcional si quieres enlazar el vigente; sin históricos
+      historico: [
+        { fecha: "2026-12-20", semaforo: "Amarillo", factor: "Molestia rodilla izq. (3/10)", nota: "Carga moderada" },
+        { fecha: "2026-12-01", semaforo: "Verde", factor: "Sin lesión / dolor crónico", nota: "Alta competitiva" }
+      ]
+    }
+  };
 
-    const AVATAR_FALLBACK =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce5f2"/><circle cx="60" cy="46" r="22" fill="#244777"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#244777"/></svg>');
+  function badgeSemaforo(nivel) {
+    const n = (nivel || "").toLowerCase();
+    if (n.includes("verde") || n.includes("óptima") || n.includes("optima")) {
+      return `<span class="etl-badge etl-badge-green">${nivel}</span>`;
+    }
+    if (n.includes("rojo")) {
+      return `<span class="etl-badge etl-badge-red">${nivel}</span>`;
+    }
+    return `<span class="etl-badge etl-badge-yellow">${nivel}</span>`;
+  }
 
-    let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
-    let historialActual = [];
-    let modoActivo = "evaluacion";
-    let ultimoPdfEvalUrl = "";
-    let ultimoPdfProgresoUrl = "";
+  function cambiarModoEspacio(modo) {
+    // 1. Actualizar estado activo de los botones
+    document.querySelectorAll(".etl-mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === modo);
+    });
 
-    function leerSesion() {
-      const params = new URLSearchParams(window.location.search);
-      let sesion = {};
-      try { sesion = JSON.parse(sessionStorage.getItem("atleta_mindcheck") || "{}"); } catch (_) {}
+    const tituloEl = document.getElementById("etl-monitor-titulo");
+    const pdfEl = document.getElementById("etl-pdf-acceso");
+    const kpiEl = document.getElementById("etl-kpi-grid");
+    const actionsEl = document.getElementById("etl-actions-row");
+    const tableEl = document.getElementById("etl-table-wrap");
 
-      const id = (params.get("atleta") || sesion.id || sesion.correo || sesion.email || "").trim();
-      const nombre = sesion.nombre || id || "Atleta";
-      const [origenSplit, ...restSplit] = String(sesion.equipo || "").split(" - ");
-      const disciplina = sesion.deporte || sesion.disciplina || restSplit.join(" - ") || "—";
-      const origen = sesion.origen || origenSplit || "—";
-      return { id, nombre, disciplina, origen };
+    if (modo === "evaluacion") {
+      const d = DATA_ESPACIO.evaluacion;
+      tituloEl.textContent = "Monitor — Evaluación (base actual)";
+      pdfEl.innerHTML = d.ultimoPdfUrl
+        ? `<a class="etl-btn-secondary" href="${d.ultimoPdfUrl}" target="_blank">Último PDF generado</a>`
+        : "";
+
+      kpiEl.innerHTML = `
+        <div class="etl-kpi-box"><div class="etl-kpi-label">IFMI Global</div><div class="etl-kpi-value">${d.monitor.ifmiGlobal}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Dominio Mental</div><div class="etl-kpi-value">${d.monitor.dominioMental}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Soporte Estructural</div><div class="etl-kpi-value">${d.monitor.soporteEstructural}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Zona</div><div class="etl-kpi-value">${badgeSemaforo(d.monitor.zona)}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Delta vs. 1.ª eval.</div><div class="etl-kpi-value">${d.monitor.deltaPrimera}</div></div>
+      `;
+
+      actionsEl.innerHTML = `<a class="etl-btn-primary" href="${d.urlRadiografia}">Acceso a la Radiografía</a>`;
+
+      tableEl.innerHTML = `
+        <table class="etl-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>IFMI Global</th>
+              <th>Dominio Mental</th>
+              <th>Soporte Estructural</th>
+              <th>Zona</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.historico.map(r => `
+              <tr>
+                <td>${r.fecha}</td>
+                <td>${r.ifmi}</td>
+                <td>${r.mental}</td>
+                <td>${r.estructural}</td>
+                <td>${r.zona}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
     }
 
-    function comprimirImagen(file, maxSize, callback) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          callback(canvas.toDataURL("image/jpeg", 0.82));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+    if (modo === "progreso") {
+      const d = DATA_ESPACIO.progreso;
+      tituloEl.textContent = "Monitor — Progreso (comparativo)";
+      pdfEl.innerHTML = d.ultimoPdfComparativoUrl
+        ? `<a class="etl-btn-secondary" href="${d.ultimoPdfComparativoUrl}" target="_blank">Último PDF del comparativo</a>`
+        : "";
+
+      kpiEl.innerHTML = `
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Mejor versión (Prime)</div><div class="etl-kpi-value">${d.monitor.prime}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Peor momento / presión</div><div class="etl-kpi-value">${d.monitor.peorMomento}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Brecha / desviación</div><div class="etl-kpi-value">${d.monitor.brecha}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Delta vs. corte previo</div><div class="etl-kpi-value">${d.monitor.deltaPrevio}</div></div>
+      `;
+
+      actionsEl.innerHTML = `<a class="etl-btn-primary" href="${d.urlLanzadorComparativo}">Lanzador del comparativo</a>`;
+
+      tableEl.innerHTML = `
+        <table class="etl-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Prime</th>
+              <th>Peor momento</th>
+              <th>Desviación</th>
+              <th>Delta vs. previo</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.historico.map(r => `
+              <tr>
+                <td>${r.fecha}</td>
+                <td>${r.prime}</td>
+                <td>${r.peor}</td>
+                <td>${r.brecha}</td>
+                <td>${r.delta}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
     }
 
-    function formatoDelta(actual, base, el) {
-      const diff = actual - base;
-      const signo = diff > 0 ? "+" : "";
-      el.textContent = `1.ª: ${base.toFixed(1)}% (${signo}${diff.toFixed(1)})`;
-      el.className = "metric-delta " + (diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "");
+    if (modo === "lesiones") {
+      const d = DATA_ESPACIO.lesiones;
+      tituloEl.textContent = "Monitor — Lesiones (corte vigente)";
+      pdfEl.innerHTML = d.corteVigenteUrl
+        ? `<a class="etl-btn-secondary" href="${d.corteVigenteUrl}" target="_blank">Corte vigente</a>`
+        : "";
+
+      kpiEl.innerHTML = `
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Semáforo carga/riesgo</div><div class="etl-kpi-value">${badgeSemaforo(d.monitor.semaforo)}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Factor físico crítico</div><div class="etl-kpi-value" style="font-size:15px;">${d.monitor.factorCritico}</div></div>
+        <div class="etl-kpi-box"><div class="etl-kpi-label">Tendencia</div><div class="etl-kpi-value">${d.monitor.tendencia}</div></div>
+      `;
+
+      actionsEl.innerHTML = `<span style="font-size:13px;color:#6b7280;">Histórico en modo consulta (sin PDFs históricos).</span>`;
+
+      tableEl.innerHTML = `
+        <table class="etl-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Semáforo</th>
+              <th>Factor físico</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.historico.map(r => `
+              <tr>
+                <td>${r.fecha}</td>
+                <td>${badgeSemaforo(r.semaforo)}</td>
+                <td>${r.factor}</td>
+                <td>${r.nota}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
     }
+  }
 
-    function actualizarDescripcionZona(zona, textoBackend = "") {
-      const el = document.getElementById("zonaDescripcion");
-      const z = String(zona ?? "").trim();
-      if (!z && !textoBackend) {
-        el.innerHTML = "<strong>Zona:</strong> Sin registro de zona todavía.";
-        return;
-      }
-      const num = z.replace(/\D+/g, "");
-      const info = TEXTOS_ZONA[num];
-      if (info) {
-        el.innerHTML = `
-          <div><strong>${info.titulo}:</strong> ${info.descripcion}</div>
-          <div class="zone-strategy"><strong>Estrategia:</strong> ${info.estrategia}</div>
-        `;
-      } else {
-        el.innerHTML = `<strong>Zona ${z}:</strong> ${textoBackend || "Sin definición cargada."}`;
-      }
-    }
-
-    function renderMonitorEvaluacion(lista) {
-      const thead = document.getElementById("theadHistorialContextual");
-      const tbody = document.getElementById("tbodyHistorialContextual");
-
-      document.getElementById("monitorTitulo").textContent = "Monitor de desempeño mental (Evaluación)";
-      document.getElementById("lblMetric1").textContent = "IFMI Global";
-      document.getElementById("lblMetric2").textContent = "Dominio Mental";
-      document.getElementById("lblMetric3").textContent = "Soporte Estructural";
-      document.getElementById("lblMetric4").textContent = "Evaluaciones";
-      document.getElementById("deltaCortes").textContent = "Base → Actual";
-
-      thead.innerHTML = `
-        <tr>
-          <th>Corte</th><th>Tipo</th><th>IFMI</th><th>Mental</th><th>Estructural</th><th>Zona</th>
-        </tr>`;
-
-      if (!lista.length) {
-        document.getElementById("valIfmi").textContent = "—";
-        document.getElementById("valMental").textContent = "—";
-        document.getElementById("valEstruc").textContent = "—";
-        document.getElementById("valTotalEval").textContent = "0";
-        document.getElementById("deltaIfmi").textContent = "1.ª: —";
-        document.getElementById("deltaMental").textContent = "1.ª: —";
-        document.getElementById("deltaEstruc").textContent = "1.ª: —";
-        document.getElementById("monitorZona").textContent = "Zona: Sin registros";
-        document.getElementById("monitorFecha").textContent = "Última actualización: —";
-        document.getElementById("comparativoResumen").textContent = "Comparativo 1.ª evaluación vs. última evaluación.";
-        actualizarDescripcionZona("");
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Sin evaluaciones registradas.</td></tr>`;
-        return;
-      }
-
-      const primera = lista[0];
-      const ultima = lista[lista.length - 1];
-
-      const uIfmi = Number(ultima.integrado ?? ultima.ifmi ?? 0);
-      const uMental = Number(ultima.mental ?? 0);
-      const uEstruc = Number(ultima.estructural ?? ultima.estruc ?? 0);
-
-      const pIfmi = Number(primera.integrado ?? primera.ifmi ?? 0);
-      const pMental = Number(primera.mental ?? 0);
-      const pEstruc = Number(primera.estructural ?? primera.estruc ?? 0);
-
-      document.getElementById("valIfmi").textContent = `${uIfmi.toFixed(1)}%`;
-      document.getElementById("valMental").textContent = `${uMental.toFixed(1)}%`;
-      document.getElementById("valEstruc").textContent = `${uEstruc.toFixed(1)}%`;
-      document.getElementById("valTotalEval").textContent = String(lista.length);
-
-      formatoDelta(uIfmi, pIfmi, document.getElementById("deltaIfmi"));
-      formatoDelta(uMental, pMental, document.getElementById("deltaMental"));
-      formatoDelta(uEstruc, pEstruc, document.getElementById("deltaEstruc"));
-
-      const zonaActual = ultima.zona || "—";
-      document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaActual}`;
-      document.getElementById("monitorFecha").textContent = `Última actualización: ${ultima.fechaLabel || ultima.label || "Reciente"}`;
-      document.getElementById("comparativoResumen").textContent =
-        `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI ${pIfmi.toFixed(1)}% → Última (${ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
-      actualizarDescripcionZona(ultima.zona, ultima.zonaDescripcion || "");
-
-      tbody.innerHTML = "";
-      [...lista].reverse().forEach((item, idx) => {
-        const rIfmi = Number(item.integrado ?? item.ifmi ?? 0).toFixed(1);
-        const rMental = Number(item.mental ?? 0).toFixed(1);
-        const rEstruc = Number(item.estructural ?? item.estruc ?? 0).toFixed(1);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.fechaLabel || item.label || `Corte #${lista.length - idx}`}</td>
-          <td>${item.tipo || "Evaluación"}</td>
-          <td><strong>${rIfmi}%</strong></td>
-          <td>${rMental}%</td>
-          <td>${rEstruc}%</td>
-          <td>ZONA ${item.zona || "—"}</td>`;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderMonitorProgreso(lista) {
-      const evol = (lista || []).filter(x => x.bestPct !== null && x.bestPct !== undefined && x.bestPct !== "");
-      const thead = document.getElementById("theadHistorialContextual");
-      const tbody = document.getElementById("tbodyHistorialContextual");
-
-      document.getElementById("monitorTitulo").textContent = "Monitor de progreso (Mejor versión vs. Peor momento)";
-      document.getElementById("lblMetric1").textContent = "Mejor versión";
-      document.getElementById("lblMetric2").textContent = "Peor momento";
-      document.getElementById("lblMetric3").textContent = "Brecha / Desviación";
-      document.getElementById("lblMetric4").textContent = "Cortes progreso";
-      document.getElementById("deltaCortes").textContent = "Solo consulta";
-
-      thead.innerHTML = `
-        <tr>
-          <th>Corte</th><th>Mejor versión</th><th>Peor momento</th><th>Desviación</th>
-        </tr>`;
-
-      if (!evol.length) {
-        document.getElementById("comparativoResumen").textContent = "Aún no hay registros de Progreso (Mejor versión vs. Peor momento).";
-        document.getElementById("monitorZona").textContent = "Modo: Comparativo";
-        document.getElementById("monitorFecha").textContent = "Última actualización: —";
-        document.getElementById("valIfmi").textContent = "—";
-        document.getElementById("valMental").textContent = "—";
-        document.getElementById("valEstruc").textContent = "—";
-        document.getElementById("valTotalEval").textContent = "0";
-        document.getElementById("deltaIfmi").textContent = "Prime";
-        document.getElementById("deltaMental").textContent = "Presión / Error";
-        document.getElementById("deltaEstruc").textContent = "vs. Mejor versión";
-        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Sin cortes de progreso todavía.</td></tr>`;
-        return;
-      }
-
-      const ultimo = evol[evol.length - 1];
-      const mv = Number(ultimo.bestPct || 0);
-      const pm = Number(ultimo.hardPct || 0);
-      const brecha = (pm - mv).toFixed(1);
-
-      document.getElementById("comparativoResumen").textContent =
-        `Último corte (${ultimo.fechaLabel || ultimo.label || "Actual"}): Mejor versión ${mv.toFixed(1)}% vs. Peor momento ${pm.toFixed(1)}%.`;
-      document.getElementById("monitorZona").textContent = "Modo: Comparativo";
-      document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.fechaLabel || ultimo.label || "Reciente"}`;
-      document.getElementById("valIfmi").textContent = `${mv.toFixed(1)}%`;
-      document.getElementById("deltaIfmi").textContent = "Mejor versión (Prime)";
-      document.getElementById("valMental").textContent = `${pm.toFixed(1)}%`;
-      document.getElementById("deltaMental").textContent = "Peor momento / error";
-      document.getElementById("valEstruc").textContent = `${brecha} pts`;
-      document.getElementById("deltaEstruc").textContent = "Desviación vs. MV";
-      document.getElementById("valTotalEval").textContent = String(evol.length);
-
-      tbody.innerHTML = "";
-      [...evol].reverse().forEach((item, idx) => {
-        const b = Number(item.bestPct || 0).toFixed(1);
-        const h = Number(item.hardPct || 0).toFixed(1);
-        const d = (Number(h) - Number(b)).toFixed(1);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.fechaLabel || item.label || `Corte #${evol.length - idx}`}</td>
-          <td>${b}%</td>
-          <td>${h}%</td>
-          <td><strong>${d} pts</strong></td>`;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function cambiarModo(modo) {
-      modoActivo = modo;
-      document.getElementById("btnModoEvaluacion").classList.toggle("active", modo === "evaluacion");
-      document.getElementById("btnModoProgreso").classList.toggle("active", modo === "progreso");
-
-      const btnAccion = document.getElementById("btnAccionPrincipal");
-      const linkPdf = document.getElementById("linkUltimoPdf");
-      const tituloHist = document.getElementById("tituloHistoricoContextual");
-
-      if (modo === "evaluacion") {
-        btnAccion.textContent = "Ir a Evaluación Mind-Check";
-        btnAccion.onclick = () => {
-          window.location.href = perfilActual.id
-            ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
-            : MIND_CHECK_URL;
-        };
-        if (ultimoPdfEvalUrl) {
-          linkPdf.href = ultimoPdfEvalUrl;
-          linkPdf.textContent = "Ver último PDF (Radiografía)";
-          linkPdf.style.display = "inline-block";
-        } else {
-          linkPdf.style.display = "none";
-        }
-        tituloHist.textContent = "Histórico de evaluaciones (solo consulta)";
-        renderMonitorEvaluacion(historialActual);
-      } else {
-        btnAccion.textContent = "Ir a Progreso (Mejor vs. Peor versión)";
-        btnAccion.onclick = () => {
-          window.location.href = perfilActual.id
-            ? `${PROGRESO_URL}?atleta=${encodeURIComponent(perfilActual.id)}&modo=progreso`
-            : `${PROGRESO_URL}?modo=progreso`;
-        };
-        if (ultimoPdfProgresoUrl) {
-          linkPdf.href = ultimoPdfProgresoUrl;
-          linkPdf.textContent = "Ver último PDF (Progreso)";
-          linkPdf.style.display = "inline-block";
-        } else {
-          linkPdf.style.display = "none";
-        }
-        tituloHist.textContent = "Histórico de progreso y desviaciones (solo consulta)";
-        renderMonitorProgreso(historialActual);
-      }
-    }
-
-    function cargarDatosMaster(mostrarEstado = false) {
-      if (!perfilActual.id) {
-        cambiarModo(modoActivo);
-        return;
-      }
-
-      const btnRecargar = document.getElementById("btnRecargar");
-      if (mostrarEstado && btnRecargar) {
-        btnRecargar.disabled = true;
-        btnRecargar.textContent = "↻ Cargando...";
-      }
-
-      fetch(`${MASTER_EXEC_URL}?action=checkathlete&id=${encodeURIComponent(perfilActual.id)}&_t=${Date.now()}`)
-        .then((r) => r.json())
-        .then((data) => {
-          if (!data || !data.exists) {
-            historialActual = [];
-            cambiarModo(modoActivo);
-            return;
-          }
-          const [origenSplit, ...restSplit] = String(data.equipo || "").split(" - ");
-          perfilActual.nombre = data.nombre || perfilActual.nombre;
-          perfilActual.disciplina = data.deporte || restSplit.join(" - ") || perfilActual.disciplina;
-          perfilActual.origen = data.origen || origenSplit || perfilActual.origen;
-
-          document.getElementById("atletaNombre").textContent = perfilActual.nombre;
-          document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfilActual.disciplina}`;
-          document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfilActual.origen}`;
-
-          const img = document.getElementById("atletaFoto");
-          const guardada = localStorage.getItem(`foto_atleta_${perfilActual.id.toLowerCase()}`) || "";
-          if (!guardada && (data.foto || data.fotoUrl)) {
-            img.src = data.foto || data.fotoUrl;
-          }
-
-          ultimoPdfEvalUrl = data.ultimoPdfUrl || "";
-          ultimoPdfProgresoUrl = data.ultimoPdfProgresoUrl || "";
-          historialActual = data.historial || [];
-          cambiarModo(modoActivo);
-        })
-        .catch(() => {
-          historialActual = [];
-          cambiarModo(modoActivo);
-        })
-        .finally(() => {
-          if (btnRecargar) {
-            btnRecargar.disabled = false;
-            btnRecargar.textContent = "↻ Recargar";
-          }
-        });
-    }
-
-    function cerrarSesion() {
-      try { sessionStorage.removeItem("atleta_mindcheck"); } catch (_) {}
-      window.location.href = LOGIN_URL;
-    }
-
-    function init() {
-      perfilActual = leerSesion();
-      const img = document.getElementById("atletaFoto");
-      const guardada = perfilActual.id ? localStorage.getItem(`foto_atleta_${perfilActual.id.toLowerCase()}`) : "";
-
-      img.src = guardada || AVATAR_FALLBACK;
-      img.onerror = () => { img.src = AVATAR_FALLBACK; };
-
-      document.getElementById("atletaNombre").textContent = perfilActual.nombre;
-      document.getElementById("atletaDisciplina").textContent = `Disciplina: ${perfilActual.disciplina}`;
-      document.getElementById("atletaOrigen").textContent = `Origen / Club: ${perfilActual.origen}`;
-
-      document.getElementById("inputFoto").addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        comprimirImagen(file, 360, (dataUrl) => {
-          img.src = dataUrl;
-          if (perfilActual.id) {
-            try { localStorage.setItem(`foto_atleta_${perfilActual.id.toLowerCase()}`, dataUrl); } catch (_) {}
-          }
-        });
-      });
-
-      cambiarModo("evaluacion");
-      cargarDatosMaster(false);
-    }
-
-    init();
-  </script>
-</body>
-</html>
+  // Arranque inicial en Evaluación
+  cambiarModoEspacio("evaluacion");
+</script>
