@@ -392,7 +392,7 @@
     function formatoDelta(actual, base, el) {
       const diff = actual - base;
       const signo = diff > 0 ? "+" : "";
-      el.textContent = `1.ª: ${base.toFixed(1)}% (${signo}${diff.toFixed(1)})`;
+      el.textContent = `1.ª: base.toFixed(1)%({signo}${diff.toFixed(1)})`;
       el.className = "metric-delta " + (diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "");
     }
 
@@ -503,7 +503,7 @@
       document.getElementById("monitorZona").textContent = `Zona: ZONA ${zonaActual}`;
       document.getElementById("monitorFecha").textContent = `Última actualización: ${ultima.fechaLabel || ultima.label || "Reciente"}`;
       document.getElementById("comparativoResumen").textContent =
-        `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI ${pIfmi.toFixed(1)}% → Última (${ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
+        `1.ª (${primera.fechaLabel || primera.label || "Base"}): IFMI pIfmi.toFixed(1)%→Última({ultima.fechaLabel || ultima.label || "Actual"}): IFMI ${uIfmi.toFixed(1)}%`;
       actualizarDescripcionZona(ultima.zona, textoBackend);
     }
 
@@ -519,7 +519,7 @@
         btnRecargar.textContent = "↻ Cargando...";
       }
 
-      fetch(`${MASTER_EXEC_URL}?action=check_athlete&id=${encodeURIComponent(perfilActual.id)}&_t=${Date.now()}`)
+      fetch(`MASTEREXECURL?action=checkathlete&id={encodeURIComponent(perfilActual.id)}&_t=${Date.now()}`)
         .then((r) => r.json())
         .then((data) => {
           if (!data || !data.exists) {
@@ -573,7 +573,7 @@
 
       document.getElementById("btnEvalEvol").onclick = () => {
         window.location.href = perfilActual.id
-          ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
+          ? `MINDCHECKURL?atleta={encodeURIComponent(perfilActual.id)}`
           : MIND_CHECK_URL;
       };
 
@@ -595,3 +595,4 @@
   </script>
 </body>
 </html>
+
