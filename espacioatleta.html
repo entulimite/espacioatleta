@@ -478,7 +478,7 @@
       btnLesion.setAttribute("aria-disabled", "true");
 
       linkNuevaEval.href = urlMindCheck();
-      linkNuevaEval.style.display = tieneEvaluacionInicial ? "inline" : "none";
+      linkNuevaEval.style.display = (tieneEvaluacionInicial && modoActual === "evaluacion") ? "inline" : "none";
     }
 
     function seleccionarModo(nuevoModo) {
