@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Espacio del Atleta — @EnTuLímite</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #f4f5f9;
@@ -14,7 +15,7 @@
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
     }
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -159,6 +160,42 @@
     .delta-up { color: #1b5e20; }
     .delta-down { color: #b71c1c; }
 
+    .radar-wrap {
+      background: #f8fafe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .radar-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .radar-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .opp-tag {
+      display: inline-block;
+      background: #fdecea;
+      color: #b71c1c;
+      border: 1px solid #f5c6cb;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+    .opp-ok {
+      color: #1b5e20;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
     .actions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -274,6 +311,13 @@
             <div id="deltaCortes" class="metric-delta">Base → Actual</div>
           </div>
         </div>
+
+        <div id="radarComparativoWrap" class="radar-wrap" style="display:none;">
+          <div class="radar-title">Última gráfica de radar — Mejor versión vs. Peor / Último momento (0–10)</div>
+          <div class="radar-box">
+            <canvas id="monitorRadarChart"></canvas>
+          </div>
+        </div>
       </div>
 
       <div class="actions">
@@ -299,7 +343,7 @@
       <h3 id="tituloHistorico">Histórico de evaluaciones</h3>
       <div class="history-table-wrap">
         <table class="hist-table">
-          <thead>
+          <thead id="theadHistorial">
             <tr>
               <th>Corte</th>
               <th>Tipo</th>
@@ -319,6 +363,15 @@
     const MASTER_EXEC_URL = "https://script.google.com/macros/s/AKfycbwZe50OFNskLKGmddYHfWxlzkOjocHKdOqfyeVpcfE5M7aDkpUrOAZgRWrcu5LLaesg/exec";
     const MIND_CHECK_URL = "https://entulimite.github.io/mind-check/";
     const LOGIN_URL = "https://www.entulimite.com/p%C3%A1gina-principal";
+    const COMPARATIVO_URL = "https://entulimite.github.io/comparativo.html/";
+
+    const PILARES_COMPARATIVO = [
+      "1. Identificación de Emociones",
+      "2. Respiro para Conciencia",
+      "3. Auto-diálogo Constructivo",
+      "4. Visualización de Ejecución",
+      "5. Agradecimiento y Disfrute"
+    ];
 
     const TEXTOS_ZONA = {
       1: {
@@ -349,12 +402,20 @@
 
     let perfilActual = { id: "", nombre: "Atleta", disciplina: "—", origen: "—" };
     let historialActual = [];
+    let comparativosBackend = [];
     let modoActual = "evaluacion";
+    let monitorRadarInstance = null;
 
     function urlMindCheck() {
       return perfilActual.id
         ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
         : MIND_CHECK_URL;
+    }
+
+    function urlComparativo() {
+      return perfilActual.id
+        ? `${COMPARATIVO_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
+        : COMPARATIVO_URL;
     }
 
     function leerSesion() {
@@ -416,10 +477,175 @@
       }
     }
 
+    function normalizarArregloCinco(val) {
+      if (Array.isArray(val) && val.length >= 5) {
+        return val.slice(0, 5).map(n => Number(n) || 0);
+      }
+      if (typeof val === "string" && val.trim()) {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed) && parsed.length >= 5) {
+            return parsed.slice(0, 5).map(n => Number(n) || 0);
+          }
+        } catch (_) {}
+        const parts = val.split(",").map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+        if (parts.length >= 5) return parts.slice(0, 5);
+      }
+      return null;
+    }
+
+    function normalizarRegistroComparativo(item, idx) {
+      const mejorArr = normalizarArregloCinco(item.mejor_arr ?? item.mejorArr);
+      const peorArr = normalizarArregloCinco(item.peor_arr ?? item.peorArr);
+
+      let mejorPct = item.mejor_pct ?? item.mejorPct ?? item.mejorVersion;
+      let peorPct = item.peor_pct ?? item.peorPct ?? item.peorVersion;
+
+      if (mejorPct == null && mejorArr) {
+        mejorPct = parseFloat(((mejorArr.reduce((a, b) => a + b, 0) / 50) * 100).toFixed(1));
+      }
+      if (peorPct == null && peorArr) {
+        peorPct = parseFloat(((peorArr.reduce((a, b) => a + b, 0) / 50) * 100).toFixed(1));
+      }
+
+      mejorPct = Number(mejorPct ?? item.integrado ?? item.ifmi ?? 0);
+      peorPct = Number(peorPct ?? item.mental ?? 0);
+
+      let desviacion = item.delta_pts ?? item.deltaPts ?? item.desviacion;
+      if (desviacion == null) {
+        if (mejorArr && peorArr) {
+          desviacion = peorArr.reduce((a, b) => a + b, 0) - mejorArr.reduce((a, b) => a + b, 0);
+        } else {
+          desviacion = parseFloat((peorPct - mejorPct).toFixed(1));
+        }
+      } else {
+        desviacion = Number(desviacion);
+      }
+
+      const areasMenor80 = [];
+      if (peorArr && peorArr.length === 5) {
+        peorArr.forEach((val10, i) => {
+          const pct = val10 * 10;
+          if (pct < 80) {
+            areasMenor80.push(`${PILARES_COMPARATIVO[i]} (${pct}%)`);
+          }
+        });
+      } else if (item.area_oportunidad || item.areaOportunidad) {
+        areasMenor80.push(String(item.area_oportunidad || item.areaOportunidad));
+      } else {
+        if (mejorPct < 80) areasMenor80.push(`Mejor versión (${mejorPct.toFixed(1)}%)`);
+        if (peorPct < 80) areasMenor80.push(`Peor versión (${peorPct.toFixed(1)}%)`);
+      }
+
+      return {
+        corte: item.fechaLabel || item.label || item.fecha || `Corte #${idx + 1}`,
+        mejorPct,
+        peorPct,
+        desviacion,
+        mejorArr,
+        peorArr,
+        areasMenor80
+      };
+    }
+
+    function obtenerRegistrosMejorPeor(lista) {
+      if (Array.isArray(comparativosBackend) && comparativosBackend.length) {
+        return comparativosBackend.map((item, idx) => normalizarRegistroComparativo(item, idx));
+      }
+
+      const desdeHistorial = lista.filter((item) => {
+        const tipo = String(item.tipo || "").toLowerCase();
+        return tipo.includes("mejor") || tipo.includes("evol") || tipo.includes("version") || item.mejorVersion != null || item.peorVersion != null || item.mejor_pct != null || item.peor_pct != null;
+      });
+
+      if (desdeHistorial.length) {
+        return desdeHistorial.map((item, idx) => normalizarRegistroComparativo(item, idx));
+      }
+
+      if (perfilActual.id) {
+        try {
+          const local = JSON.parse(localStorage.getItem("mindcheck_comp_" + perfilActual.id.toLowerCase()) || "[]");
+          if (Array.isArray(local) && local.length) {
+            return local.map((item, idx) => normalizarRegistroComparativo(item, idx));
+          }
+        } catch (_) {}
+      }
+
+      return [];
+    }
+
+    function renderRadarComparativo(ultimo) {
+      const wrap = document.getElementById("radarComparativoWrap");
+      const canvas = document.getElementById("monitorRadarChart");
+
+      if (!ultimo) {
+        wrap.style.display = "none";
+        if (monitorRadarInstance) {
+          monitorRadarInstance.destroy();
+          monitorRadarInstance = null;
+        }
+        return;
+      }
+
+      wrap.style.display = "block";
+      if (monitorRadarInstance) monitorRadarInstance.destroy();
+
+      const hasPilares = Array.isArray(ultimo.mejorArr) && Array.isArray(ultimo.peorArr);
+      const labels = hasPilares ? PILARES_COMPARATIVO : ["Global"];
+      const dataMejor = hasPilares ? ultimo.mejorArr : [Number((ultimo.mejorPct / 10).toFixed(1))];
+      const dataPeor = hasPilares ? ultimo.peorArr : [Number((ultimo.peorPct / 10).toFixed(1))];
+
+      monitorRadarInstance = new Chart(canvas.getContext("2d"), {
+        type: "radar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Mejor versión (0-10)",
+              data: dataMejor,
+              borderColor: "#2e7d32",
+              backgroundColor: "rgba(46,125,50,0.16)",
+              borderWidth: 2
+            },
+            {
+              label: "Peor / Último momento (0-10)",
+              data: dataPeor,
+              borderColor: "#c62828",
+              backgroundColor: "rgba(198,40,40,0.16)",
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { stepSize: 2 }
+            }
+          }
+        }
+      });
+    }
+
     function renderHistoricoSeccion(lista, titulo) {
       const sec = document.getElementById("seccionHistorico");
+      const thead = document.getElementById("theadHistorial");
       const tbody = document.getElementById("tbodyHistorial");
       document.getElementById("tituloHistorico").textContent = titulo;
+
+      thead.innerHTML = `
+        <tr>
+          <th>Corte</th>
+          <th>Tipo</th>
+          <th>IFMI</th>
+          <th>Mental</th>
+          <th>Estructural</th>
+          <th>Zona</th>
+        </tr>
+      `;
 
       if (!Array.isArray(lista) || !lista.length) {
         sec.style.display = "none";
@@ -447,10 +673,47 @@
       });
     }
 
-    function obtenerRegistrosMejorPeor(lista) {
-      return lista.filter((item) => {
-        const tipo = String(item.tipo || "").toLowerCase();
-        return tipo.includes("mejor") || tipo.includes("evol") || tipo.includes("version") || item.mejorVersion != null || item.peorVersion != null;
+    function renderHistoricoComparativo(registros, titulo) {
+      const sec = document.getElementById("seccionHistorico");
+      const thead = document.getElementById("theadHistorial");
+      const tbody = document.getElementById("tbodyHistorial");
+      document.getElementById("tituloHistorico").textContent = titulo;
+
+      thead.innerHTML = `
+        <tr>
+          <th>Corte</th>
+          <th>Mejor versión</th>
+          <th>Peor versión</th>
+          <th>Desviación (Δ)</th>
+          <th>Áreas de oportunidad (&lt; 80)</th>
+        </tr>
+      `;
+
+      if (!Array.isArray(registros) || !registros.length) {
+        sec.style.display = "none";
+        tbody.innerHTML = "";
+        return;
+      }
+
+      sec.style.display = "block";
+      tbody.innerHTML = "";
+      [...registros].reverse().forEach((reg) => {
+        const signo = reg.desviacion > 0 ? "+" : "";
+        const colorDelta = reg.desviacion < 0 ? "#b71c1c" : reg.desviacion > 0 ? "#1b5e20" : "#555";
+        const sufijoDelta = (reg.mejorArr && reg.peorArr) ? " pts" : "%";
+        const areasHtml = reg.areasMenor80.length
+          ? reg.areasMenor80.map(a => `<span class="opp-tag">${a}</span>`).join("")
+          : `<span class="opp-ok">Sin áreas menores a 80</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${reg.corte}</td>
+          <td><strong>${reg.mejorPct.toFixed(1)}%</strong></td>
+          <td><strong>${reg.peorPct.toFixed(1)}%</strong></td>
+          <td style="font-weight:700;color:${colorDelta};">${signo}${reg.desviacion}${sufijoDelta}</td>
+          <td>${areasHtml}</td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
@@ -477,8 +740,8 @@
       btnLesion.disabled = true;
       btnLesion.setAttribute("aria-disabled", "true");
 
-      linkNuevaEval.href = urlMindCheck();
-      linkNuevaEval.style.display = (tieneEvaluacionInicial && modoActual === "evaluacion") ? "inline" : "none";
+      linkNuevaEval.href = modoActual === "mejor_peor" ? urlComparativo() : urlMindCheck();
+      linkNuevaEval.style.display = tieneEvaluacionInicial ? "inline" : "none";
     }
 
     function seleccionarModo(nuevoModo) {
@@ -501,6 +764,7 @@
         document.getElementById("monitorTitulo").textContent = "Riesgo de lesiones";
         document.getElementById("comparativoResumen").textContent = "";
         monitorContent.style.display = "none";
+        renderRadarComparativo(null);
         renderHistoricoSeccion([], "Histórico");
         return;
       }
@@ -508,6 +772,7 @@
       monitorContent.style.display = "block";
 
       if (modoActual === "evaluacion") {
+        renderRadarComparativo(null);
         document.getElementById("monitorTitulo").textContent = "Monitor de desempeño mental";
         document.getElementById("lblMetric1").textContent = "IFMI Global";
         document.getElementById("lblMetric2").textContent = "Dominio Mental";
@@ -567,9 +832,15 @@
 
       if (modoActual === "mejor_peor") {
         document.getElementById("monitorTitulo").textContent = "Mejor versión vs. peor versión";
+        document.getElementById("lblMetric1").textContent = "Mejor versión";
+        document.getElementById("lblMetric2").textContent = "Peor versión";
+        document.getElementById("lblMetric3").textContent = "Desviación (Δ)";
+        document.getElementById("lblMetric4").textContent = "Evaluaciones";
+
         const registros = obtenerRegistrosMejorPeor(lista);
 
         if (!registros.length) {
+          renderRadarComparativo(null);
           document.getElementById("monitorZona").textContent = "Estado: Sin registros de esta evaluación";
           document.getElementById("monitorFecha").textContent = "Última actualización: —";
           document.getElementById("comparativoResumen").textContent = "Aún no cuentas con registros de Mejor versión vs. peor versión.";
@@ -583,35 +854,41 @@
           document.getElementById("deltaCortes").textContent = "Sin cortes";
           zonaDesc.innerHTML = `
             <div><strong>Evaluación pendiente:</strong> Realiza tu evaluación de Mejor versión vs. peor versión para ver su comparativo aquí.</div>
-            <a class="cta-eval-box" href="https://entulimite.github.io/comparativo.html/">Ir a evaluación</a>
-
+            <a class="cta-eval-box" href="${urlComparativo()}">Ir a evaluación</a>
           `;
-          renderHistoricoSeccion([], "Histórico — Mejor versión vs. peor versión");
+          renderHistoricoComparativo([], "Histórico — Mejor versión vs. peor versión");
           return;
         }
 
         const ultimo = registros[registros.length - 1];
         const primero = registros[0];
-        const uIfmi = Number(ultimo.integrado ?? ultimo.ifmi ?? 0);
-        const uMental = Number(ultimo.mental ?? 0);
-        const uEstruc = Number(ultimo.estructural ?? ultimo.estruc ?? 0);
-        const pIfmi = Number(primero.integrado ?? primero.ifmi ?? 0);
-        const pMental = Number(primero.mental ?? 0);
-        const pEstruc = Number(primero.estructural ?? primero.estruc ?? 0);
+        const signo = ultimo.desviacion > 0 ? "+" : "";
+        const sufijoDelta = (ultimo.mejorArr && ultimo.peorArr) ? " pts" : "%";
 
         document.getElementById("valTotalEval").textContent = String(registros.length);
-        document.getElementById("valIfmi").textContent = `${uIfmi.toFixed(1)}%`;
-        document.getElementById("valMental").textContent = `${uMental.toFixed(1)}%`;
-        document.getElementById("valEstruc").textContent = `${uEstruc.toFixed(1)}%`;
-        formatoDelta(uIfmi, pIfmi, document.getElementById("deltaIfmi"));
-        formatoDelta(uMental, pMental, document.getElementById("deltaMental"));
-        formatoDelta(uEstruc, pEstruc, document.getElementById("deltaEstruc"));
+        document.getElementById("valIfmi").textContent = `${ultimo.mejorPct.toFixed(1)}%`;
+        document.getElementById("valMental").textContent = `${ultimo.peorPct.toFixed(1)}%`;
+        document.getElementById("valEstruc").textContent = `${signo}${ultimo.desviacion}${sufijoDelta}`;
+
+        document.getElementById("deltaIfmi").textContent = `1.ª: ${primero.mejorPct.toFixed(1)}%`;
+        document.getElementById("deltaIfmi").className = "metric-delta";
+        document.getElementById("deltaMental").textContent = `1.ª: ${primero.peorPct.toFixed(1)}%`;
+        document.getElementById("deltaMental").className = "metric-delta";
+        document.getElementById("deltaEstruc").textContent = `1.ª: ${primero.desviacion > 0 ? "+" : ""}${primero.desviacion}${sufijoDelta}`;
+        document.getElementById("deltaEstruc").className = "metric-delta " + (ultimo.desviacion < 0 ? "delta-down" : ultimo.desviacion > 0 ? "delta-up" : "");
         document.getElementById("deltaCortes").textContent = "Comparativo registrado";
-        document.getElementById("monitorZona").textContent = `Zona: ZONA ${ultimo.zona || "—"}`;
-        document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.fechaLabel || ultimo.label || "Reciente"}`;
-        document.getElementById("comparativoResumen").textContent = "Comparativo de Mejor versión vs. peor versión.";
-        zonaDesc.innerHTML = "<strong>Comparativo:</strong> Registro activo de Mejor versión vs. peor versión.";
-        renderHistoricoSeccion(registros, "Histórico — Mejor versión vs. peor versión");
+
+        document.getElementById("monitorZona").textContent = `Estado: Comparativo activo`;
+        document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.corte}`;
+        document.getElementById("comparativoResumen").textContent = `Último corte: Mejor versión ${ultimo.mejorPct.toFixed(1)}% vs. Peor versión ${ultimo.peorPct.toFixed(1)}% (Δ ${signo}${ultimo.desviacion}${sufijoDelta}).`;
+
+        const listaAreas = ultimo.areasMenor80.length
+          ? ultimo.areasMenor80.join(", ")
+          : "Ninguna área menor a 80.";
+        zonaDesc.innerHTML = `<strong>Áreas de oportunidad (&lt; 80) del último corte:</strong> ${listaAreas}`;
+
+        renderRadarComparativo(ultimo);
+        renderHistoricoComparativo(registros, "Histórico — Mejor versión vs. peor versión");
       }
     }
 
@@ -657,6 +934,7 @@
             img.src = data.foto || data.fotoUrl;
           }
 
+          comparativosBackend = Array.isArray(data.comparativos) ? data.comparativos : [];
           renderMonitor(data.historial || []);
         })
         .catch(() => {
