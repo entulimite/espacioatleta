@@ -15,7 +15,7 @@
       --border: #dce3ec;
       --disabled-bg: #f1f3f6;
     }
-- { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -326,9 +326,9 @@
           <span id="evalSub">Consultar evaluación inicial</span>
         </button>
 
-        <button id="btnMejorPeor" class="nav-btn" type="button" onclick="seleccionarModo('mejor_peor')" disabled aria-disabled="true">
+        <button id="btnMejorPeor" class="nav-btn" type="button" onclick="seleccionarModo('mejor_peor')">
           <strong>Mejor versión vs. peor versión</strong>
-          <span id="mejorPeorSub">Requiere evaluación inicial</span>
+          <span id="mejorPeorSub">Consultar comparativo</span>
         </button>
 
         <button id="btnLesion" class="nav-btn" type="button" disabled aria-disabled="true">
@@ -407,9 +407,10 @@
     let monitorRadarInstance = null;
 
     function urlMindCheck() {
-      return perfilActual.id
-        ? `${MIND_CHECK_URL}?atleta=${encodeURIComponent(perfilActual.id)}`
-        : MIND_CHECK_URL;
+      const id = (perfilActual.id || "").trim();
+      if (!id) return MIND_CHECK_URL;
+      const sep = MIND_CHECK_URL.includes("?") ? "&" : "?";
+      return `${MIND_CHECK_URL}${sep}atleta=${encodeURIComponent(id)}&sesion=1`;
     }
 
     function urlComparativo() {
@@ -562,9 +563,13 @@
         return desdeHistorial.map((item, idx) => normalizarRegistroComparativo(item, idx));
       }
 
-      if (perfilActual.id) {
+      const clavesLocales = [];
+      if (perfilActual.id) clavesLocales.push("mindcheck_comp_" + perfilActual.id.toLowerCase());
+      clavesLocales.push("mindcheck_comp_atleta en sesión", "mindcheck_comp_atleta invitado");
+
+      for (const k of clavesLocales) {
         try {
-          const local = JSON.parse(localStorage.getItem("mindcheck_comp_" + perfilActual.id.toLowerCase()) || "[]");
+          const local = JSON.parse(localStorage.getItem(k) || "[]");
           if (Array.isArray(local) && local.length) {
             return local.map((item, idx) => normalizarRegistroComparativo(item, idx));
           }
@@ -731,11 +736,9 @@
         ? "Ver monitor e histórico"
         : "Realizar evaluación inicial";
 
-      btnMejorPeor.disabled = !tieneEvaluacionInicial;
-      btnMejorPeor.setAttribute("aria-disabled", String(!tieneEvaluacionInicial));
-      document.getElementById("mejorPeorSub").textContent = tieneEvaluacionInicial
-        ? "Consultar comparativo"
-        : "Requiere evaluación inicial";
+      btnMejorPeor.disabled = false;
+      btnMejorPeor.setAttribute("aria-disabled", "false");
+      document.getElementById("mejorPeorSub").textContent = "Consultar comparativo";
 
       btnLesion.disabled = true;
       btnLesion.setAttribute("aria-disabled", "true");
@@ -746,8 +749,6 @@
 
     function seleccionarModo(nuevoModo) {
       if (nuevoModo === "lesion") return;
-      const tieneEval = historialActual.length > 0;
-      if (nuevoModo === "mejor_peor" && !tieneEval) return;
       modoActual = nuevoModo;
       renderVistaActiva();
     }
@@ -878,7 +879,7 @@
         document.getElementById("deltaEstruc").className = "metric-delta " + (ultimo.desviacion < 0 ? "delta-down" : ultimo.desviacion > 0 ? "delta-up" : "");
         document.getElementById("deltaCortes").textContent = "Comparativo registrado";
 
-        document.getElementById("monitorZona").textContent = `Estado: Comparativo activo`;
+        document.getElementById("monitorZona").textContent = "Estado: Comparativo activo";
         document.getElementById("monitorFecha").textContent = `Última actualización: ${ultimo.corte}`;
         document.getElementById("comparativoResumen").textContent = `Último corte: Mejor versión ${ultimo.mejorPct.toFixed(1)}% vs. Peor versión ${ultimo.peorPct.toFixed(1)}% (Δ ${signo}${ultimo.desviacion}${sufijoDelta}).`;
 
@@ -894,9 +895,6 @@
 
     function renderMonitor(historial) {
       historialActual = Array.isArray(historial) ? historial : [];
-      if (!historialActual.length && modoActual === "mejor_peor") {
-        modoActual = "evaluacion";
-      }
       renderVistaActiva();
     }
 
